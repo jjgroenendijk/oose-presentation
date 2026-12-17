@@ -11,9 +11,13 @@ conversation alone.
 
 - Subject: Infrastructure as Code with Terraform. Reverse engineering and all other
   candidate subjects are dropped. Do not draft them.
-- Audience: OOSE students who study object-oriented programming, English as a second language.
-  They are young. Use plain, short English sentences, explain jargon, and link ideas to OOP
-  concepts where possible. Keep the audience out of the slide frontmatter.
+- Audience: young OOSE students who study object-oriented programming. Assume they know
+  nothing about IaC, the cloud or pipelines. Explain every new idea before you use it, cut
+  what they do not need, and link ideas to OOP concepts where possible. Keep the audience out
+  of the slide frontmatter.
+- Write the slides and speaker notes in Dutch (`lang: nl`). Use short sentences, common words
+  and the active voice. Keep technical terms in English (resource, provider, state file,
+  plan, apply, pipeline, pull request, merge, class, object, declarative, imperative).
 - Never use Java, or a Java tool, in the presentation or the demo.
 - Repo layout: `present/` holds the slides (`slides.md`), the demo script (`demo.sh`) and its
   runbook (`demo.md`). `infra/` holds all infrastructure code (Terraform, `bootstrap.sh`).
