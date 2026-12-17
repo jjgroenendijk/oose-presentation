@@ -7,6 +7,16 @@ When the user states a new rule, preference, or convention, add it here in the m
 before finishing the task, so it survives across sessions. Do not rely on memory or the
 conversation alone.
 
+## Project / Presentation
+
+- Audience: young ESL students who study object-oriented programming. Use plain, short
+  English sentences, explain jargon, and link ideas to OOP concepts where possible.
+- Never pick Java, or a Java tool, as the subject or the demo language.
+- Write slides as Marp markdown with YAML frontmatter, one directory per candidate subject in
+  `presentations/<subject-slug>/`, with demo files in a `demo/` subdirectory next to `slides.md`.
+- Target length is about 15 minutes. Put the timing and the speaker text in Marp presenter
+  notes (HTML comments).
+
 ## Docs / Project Docs
 
 Tasks are tracked as markdown files in `docs/backlog/` with the naming convention
