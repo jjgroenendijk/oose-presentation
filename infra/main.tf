@@ -9,7 +9,7 @@ terraform {
   }
 
   # Shared state, so your laptop and the pipeline see the same "memory".
-  # Created once by infra/bootstrap.sh.
+  # Created once by infra/bootstrap/.
   backend "azurerm" {
     resource_group_name  = "rg-oose-tfstate"
     storage_account_name = "stoosetfstategreendyk"

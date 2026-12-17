@@ -23,8 +23,10 @@ jobs:
 
       - name: Terraform validate
         run: |
-          terraform -chdir=infra init -backend=false -input=false
-          terraform -chdir=infra validate
+          for dir in infra infra/bootstrap; do
+            terraform -chdir=$dir init -backend=false -input=false
+            terraform -chdir=$dir validate
+          done
 
       - name: Shellcheck
-        run: shellcheck infra/bootstrap.sh present/demo.sh
+        run: shellcheck present/demo.sh
