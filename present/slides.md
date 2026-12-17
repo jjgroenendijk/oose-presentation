@@ -8,7 +8,9 @@ description: Kennisdeling session for OOSE students. Build servers from code ins
 date: 2026-12-17
 duration: 15 min
 format: presentation with live demo
-demo: demo/README.md
+demo: demo.md
+repository: https://github.com/jjgroenendijk/oose-presentation
+site: https://greendyk.com
 ---
 
 # Infrastructure as Code
@@ -33,6 +35,7 @@ After this session you can:
 3. Read a small Terraform file and say what it creates.
 4. Name the Terraform steps: `init`, `plan`, `apply`, `destroy`.
 5. Explain what the state file is.
+6. Explain how a pipeline runs Terraform for a pull request and for `main`.
 
 At the end there is a short quiz. Then we check these goals together.
 
@@ -109,16 +112,16 @@ IaC uses the same tools for servers.
 Imperative: a recipe. You write every step.
 
 ```sh
-az storage account create --name "stoose$RANDOM" \
-  --resource-group rg-oose-terraform-demo
-# Run it twice: now you have two websites.
+az webapp create --name "app-oose-$RANDOM" \
+  --resource-group rg-oose-terraform-demo --plan asp-oose-terraform-demo
+# Run it twice: now you have two web apps.
 ```
 
 Declarative: an order in a restaurant. You say what you want.
 
 ```hcl
-resource "azurerm_storage_account" "site" {
-  count = 1
+resource "azurerm_linux_web_app" "site" {
+  name = "app-oose-greendyk"
   # ...
 }
 # Run it twice: "No changes". You still have one.
@@ -137,9 +140,9 @@ Terraform is declarative.
 
 | OOP | Terraform |
 |-----|-----------|
-| Class | Resource type, for example `azurerm_storage_account` |
+| Class | Resource type, for example `azurerm_linux_web_app` |
 | Object | A resource block, for example `site` |
-| Fields | Arguments: `name`, `location`, `account_tier` |
+| Fields | Arguments: `name`, `location`, `https_only` |
 | `new` three times | `count = 3` |
 | Reusable component | Module |
 
@@ -190,18 +193,43 @@ Say: Plan is like "git diff" for servers. It shows the difference before you do 
 
 # Demo
 
-A website on Azure, created by Terraform. No clicks in the Azure portal.
+greendyk.com: a website on Azure, built by Terraform. No clicks in the Azure portal.
 
-1. Read the code.
-2. `plan` and `apply`.
-3. Change something by hand.
-4. Let Terraform fix it.
-5. Three websites instead of one.
-6. `destroy`.
+On the laptop:
+
+1. Read the code, open the website.
+2. `plan`: does Azure match the code?
+3. Change something by hand. Let Terraform find it and fix it.
+
+In the pipeline:
+
+4. Change the website in a pull request.
+5. The pipeline plans. Merge. The pipeline applies and deploys.
 
 <!--
-Time: 7:00 to 11:00. Run demo/demo.sh, see demo/README.md.
-Switch to the terminal. Large font. Open the Azure portal in a second tab to show the result. If the demo fails, play the backup video.
+Time: 7:00 to 12:00. Run present/demo.sh, see present/demo.md.
+Switch to the terminal. Large font. Open the Azure portal in a second tab to show the result.
+While the pipeline runs (steps 9 and 11), switch to the next slide and explain it.
+If the demo fails, play the backup video.
+-->
+
+---
+
+# Terraform in a pipeline
+
+| Event | What the pipeline does |
+|-------|------------------------|
+| Pull request | `terraform plan`, posted as a comment. Changes nothing. |
+| Merge to `main` | `terraform apply`, then upload the website. |
+
+- Nobody applies from a laptop. Every change is reviewed first.
+- The pipeline logs in to Azure with OIDC: a short token from GitHub, no stored passwords.
+- The state lives in Azure storage. The laptop and the pipeline share the same memory.
+
+<!--
+Show this slide while the pipeline runs.
+Say: This is the same plan and apply as on the laptop. The difference: a robot runs it,
+and only after a review. The reviewer reads the plan, like a code review for servers.
 -->
 
 ---
@@ -221,9 +249,10 @@ The plan is the difference.
 - Do not edit the state file by hand.
 - Do not put it in Git. It can contain passwords.
 - Teams store it remotely and lock it, so two people cannot apply at the same time.
+  Our state is in an Azure storage account.
 
 <!--
-Time: 11:00 to 12:00.
+Time: 12:00 to 12:45.
 Say: In the demo, Terraform saw the changed tag. It compared the code, the state, and
 what Azure really had. That is drift detection.
 -->
@@ -243,28 +272,9 @@ what Azure really had. That is drift detection.
 Terraform builds the house. Other tools bring in the furniture.
 
 <!--
-Time: 12:00 to 12:45.
+Time: 12:45 to 13:15.
 Say: You maybe saw the ArgoCD session. ArgoCD deploys apps. Terraform creates the
 cluster that ArgoCD runs on. They work together.
--->
-
----
-
-# Good to know
-
-Good habits:
-
-- Keep `.tf` files in Git. Review every plan in a pull request.
-- Pin provider versions.
-- Never commit state files or secrets.
-
-Watch out:
-
-- `destroy` also deletes production. Read the plan.
-- Cloud resources cost money until you destroy them.
-
-<!--
-Time: 12:45 to 13:15.
 -->
 
 ---
@@ -274,12 +284,14 @@ Time: 12:45 to 13:15.
 1. You write "I want 3 servers". Is that declarative or imperative?
 2. Put in order: `apply`, `init`, `plan`.
 3. Which command shows changes, but changes nothing?
-4. In OOP terms, what is `azurerm_storage_account`: a class or an object?
-5. You delete `terraform.tfstate` and run `apply`. What happens?
+4. In OOP terms, what is `azurerm_linux_web_app`: a class or an object?
+5. You delete the state file and run `apply`. What happens?
+6. In our pipeline, when does `terraform apply` run?
 
 <!--
 Time: 13:15 to 14:30. Hands up, or a Kahoot with the same questions.
-Each question checks one learning goal: 1 goal 2, 2 and 3 goal 4, 4 goal 3, 5 goal 5.
+Each question checks one learning goal: 1 goal 2, 2 and 3 goal 4, 4 goal 3, 5 goal 5,
+6 goal 6.
 Goal 1 is checked in the closing question on the next slide.
 -->
 
@@ -293,6 +305,7 @@ Goal 1 is checked in the closing question on the next slide.
 4. A class. The resource block `site` is the object.
 5. Terraform forgot what it made. It tries to create everything again,
    and fails because the resources already exist in Azure.
+6. Only after a merge to `main`. A pull request only gets a plan.
 
 Last question: in one sentence, why would a team use IaC?
 
@@ -318,7 +331,11 @@ Ask: Did we reach the goals? Quick thumbs up or down.
 - OpenTofu. https://opentofu.org
 - HashiCorp. AzureRM provider.
   https://registry.terraform.io/providers/hashicorp/azurerm
-- Microsoft. Static website hosting in Azure Storage.
-  https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-static-website
+- Microsoft. App Service overview.
+  https://learn.microsoft.com/en-us/azure/app-service/overview
+- Microsoft. Use GitHub Actions to connect to Azure with OpenID Connect.
+  https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect
+- HashiCorp. Automate Terraform with GitHub Actions.
+  https://developer.hashicorp.com/terraform/tutorials/automation/github-actions
 
 Questions?
