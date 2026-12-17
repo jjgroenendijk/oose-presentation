@@ -89,6 +89,12 @@ section.compare > p:nth-of-type(3) {
 
 Build cloud infrastructure by writing code.
 
+Follow along:
+
+Code: `https://github.com/jjgroenendijk/oose-presentation`
+Demo app: `https://app-oose-greendyk.azurewebsites.net/`
+Slides: `https://jjgroenendijk.github.io/oose-presentation`
+
 <!--
 Tijd: 0:00 tot 0:30.
 Introductie.
@@ -707,7 +713,7 @@ Nu draait GitHub het, en pas na een review.
 
 <style scoped>section { font-size: 28px; }</style>
 
-The tree registry runs on `app-oose-greendyk.azurewebsites.net`.
+
 Terraform builds:
 - Azure App Service plan
 - Linux web app
@@ -717,6 +723,9 @@ Terraform decides the order of deployment.
 
 See the code at:
 `https://github.com/jjgroenendijk/oose-presentation/`
+
+The tree registry app runs on:
+`https://app-oose-greendyk.azurewebsites.net`.
 
 <!--
 Tijd: 8:30 tot 12:30.
