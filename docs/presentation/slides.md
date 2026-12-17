@@ -40,7 +40,7 @@ After this session you can:
 At the end there is a short quiz. Then we check these goals together.
 
 <!--
-Time: 0:30 to 1:15.
+Time: 0:30 to 1:00.
 Say: Remember these five goals. The quiz at the end asks one question for each goal.
 -->
 
@@ -58,7 +58,7 @@ Say: Remember these five goals. The quiz at the end asks one question for each g
 | Drift | The real world is different from your code. |
 
 <!--
-Time: 1:15 to 2:00.
+Time: 1:00 to 1:30.
 Say: Do not worry if these words are new. We will see each one again with an example.
 -->
 
@@ -79,7 +79,7 @@ Now do it again for test, for production, and for your new teammate.
 - Nobody knows who changed what, or why
 
 <!--
-Time: 2:00 to 3:00.
+Time: 1:30 to 2:15.
 Ask: Who has ever followed a long install guide and it did not work? Hands up.
 Say: People call this "ClickOps". Servers built by hand all become a little different.
 We call them "snowflake servers": every snowflake is unique, and that is bad here.
@@ -100,7 +100,7 @@ Describe your infrastructure in text files. Then treat those files like source c
 > practices from software development. (Kief Morris)
 
 <!--
-Time: 3:00 to 4:00.
+Time: 2:15 to 3:00.
 Say: You already know these tools: Git, pull requests, code review.
 IaC uses the same tools for servers.
 -->
@@ -130,7 +130,7 @@ resource "azurerm_linux_web_app" "site" {
 ```
 
 <!--
-Time: 4:00 to 5:00.
+Time: 3:00 to 3:45.
 Say: The recipe does the steps again when you run it twice. The order does not.
 Running something twice with the same result is called idempotent.
 Terraform is declarative.
@@ -146,13 +146,15 @@ Terraform is declarative.
 | Object | A resource block, for example `site` |
 | Fields | Arguments: `name`, `location`, `https_only` |
 | `new` three times | `count = 3` |
-| Reusable component | Module |
+| Class with constructor and getters | Module with input variables and outputs |
 
 A Terraform file is a list of objects you want to exist.
 
 <!--
-Time: 5:00 to 5:45.
+Time: 3:45 to 4:30.
 Say: The provider gives you the classes. You write the objects. Terraform creates them.
+A module packs several resources into one reusable block, like a class hides its fields.
+You give it inputs, it gives back outputs. Teams share modules in a registry.
 This is an analogy, not an exact match. Terraform has no inheritance, for example.
 -->
 
@@ -167,10 +169,31 @@ This is an analogy, not an exact match. Terraform has no inheritance, for exampl
 - Not the same as ArgoCD: Terraform builds the infrastructure, ArgoCD deploys apps onto it.
 
 <!--
-Time: 5:45 to 6:30.
+Time: 4:30 to 5:00.
 Say: A provider is a plugin. It translates your code into calls to an API.
 If someone asks: Terraform is not open source anymore since version 1.6.
 OpenTofu is the open source fork, run by the Linux Foundation.
+-->
+
+---
+
+# Day 0, day 1, day 2
+
+Infrastructure is almost never "one and done". It lives as long as the app.
+
+| Day | What happens | In our demo |
+|-----|--------------|-------------|
+| Day 0 | The foundation: accounts, logins, state storage | `infra/bootstrap/` |
+| Day 1 | The first deploy | first `terraform apply` of `infra/` |
+| Day 2 and later | Change, resize, patch, scale. Most of the work. | a pull request |
+| Last day | Remove it | `terraform destroy` |
+
+<!--
+Time: 5:00 to 5:45.
+Say: Building something once is easy. The hard part is day 2: years of small changes.
+That is where code, review and plan help most. Example: the database is too small.
+Change "small" to "medium" in the code, read the plan, apply. No clicking.
+Source: HashiCorp, Introduction to Terraform (2025).
 -->
 
 ---
@@ -183,11 +206,38 @@ OpenTofu is the open source fork, run by the Linux Foundation.
 4. `terraform apply`: make the changes.
 5. `terraform destroy`: remove everything.
 
+Plan = your code + the state. It lists what to create, change and delete, in the right order.
 Plan is the safety check. Always read it before you apply.
 
 <!--
-Time: 6:30 to 7:00.
+Time: 5:45 to 6:15.
 Say: Plan is like "git diff" for servers. It shows the difference before you do anything.
+-->
+
+---
+
+# Our tree app as code
+
+<style scoped>section { font-size: 28px; }</style>
+
+| Layer | App code | Terraform resource |
+|-------|----------|--------------------|
+| Frontend | `app/frontend/` | `azurerm_linux_web_app` |
+| Controller | `app/controller/` | `azurerm_linux_web_app` |
+| Database | `app/database/` | `azurerm_postgresql_flexible_server` |
+
+The web app needs the database address:
+
+```hcl
+PGHOST = azurerm_postgresql_flexible_server.db.fqdn
+```
+
+Terraform sees this reference, so it creates the database first. You never write the order.
+
+<!--
+Time: 6:15 to 7:00.
+Say: Objects that point to other objects: you know this from OOP. Terraform draws a graph
+of these references, and walks it in the right order.
 -->
 
 ---
@@ -207,7 +257,7 @@ In the pipeline:
 4. Merge: the pipeline applies and deploys.
 
 <!--
-Time: 7:00 to 12:00. Run present/demo.sh, see present/demo.md.
+Time: 7:00 to 11:45. Run present/demo.sh, see present/demo.md.
 Switch to the terminal. Large font. Open the Azure portal in a second tab to show the result.
 While the pipeline runs (steps 9 and 11), switch to the next slide and explain it.
 If the demo fails, play the backup video.
@@ -225,11 +275,14 @@ If the demo fails, play the backup video.
 - Nobody applies from a laptop. Every change is reviewed first.
 - The pipeline logs in to Azure with OIDC: a short token from GitHub, no stored passwords.
 - The state lives in Azure storage. The laptop and the pipeline share the same memory.
+- Next step, policy as code: a robot checks the plan before apply. Example rule: "no database open to the whole internet".
 
 <!--
 Show this slide while the pipeline runs.
 Say: This is the same plan and apply as on the laptop. The difference: a robot runs it,
 and only after a review. The reviewer reads the plan, like a code review for servers.
+Policy as code: tools like Open Policy Agent or HashiCorp Sentinel read the plan and stop it
+when it breaks a rule. Our demo does not use this, to keep it small.
 -->
 
 ---
@@ -253,7 +306,7 @@ What we learn:
 - Use OIDC instead of stored passwords: short tokens, only for `main`.
 
 <!--
-Time: 12:00 to 12:45.
+Time: 11:45 to 12:30.
 Say: The pipeline makes us safer, because every change is reviewed. But the pipeline itself
 also has power, so attackers want it. This happened two weeks ago, at the company that makes
 Terraform.
@@ -284,7 +337,7 @@ The plan is the difference.
 - Store it remotely and lock it, so two people cannot apply at once. Ours is in Azure storage.
 
 <!--
-Time: 12:45 to 13:30.
+Time: 12:30 to 13:15.
 Say: In the demo, Terraform saw the changed tag. It compared the code, the state, and
 what Azure really had. That is drift detection.
 -->
@@ -301,7 +354,7 @@ what Azure really had. That is drift detection.
 6. In our pipeline, when does `terraform apply` run?
 
 <!--
-Time: 13:30 to 14:30. Hands up, or a Kahoot with the same questions.
+Time: 13:15 to 14:30. Hands up, or a Kahoot with the same questions.
 Each question checks one learning goal: 1 goal 2, 2 and 3 goal 4, 4 goal 3, 5 goal 5,
 6 goal 6.
 Goal 1 is checked in the closing question on the next slide.
@@ -342,6 +395,7 @@ Ask: Did we reach the goals? Quick thumbs up or down.
 - Morris, K. (2020). Infrastructure as Code (2nd ed.). O'Reilly.
 - Brikman, Y. (2022). Terraform: Up and Running (3rd ed.). O'Reilly.
 - Fowler, M. (2016). [InfrastructureAsCode](https://martinfowler.com/bliki/InfrastructureAsCode.html).
+- HashiCorp (2025-08-26). [Introduction to Terraform](https://www.youtube.com/watch?v=ZFLWA1kQ3ls). Video.
 
 ---
 
