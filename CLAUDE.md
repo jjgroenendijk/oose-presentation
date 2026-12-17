@@ -36,7 +36,8 @@ conversation alone.
   plans on pull requests (posted as a PR comment), and applies and uploads `app/` on `main`.
   It logs in to Azure with OIDC, through an Entra app with Contributor on the whole
   subscription (user's choice). Do not add a GitHub `environment:` to the deploy job: it changes
-  the OIDC subject. State lives in the Azure storage account `stoosetfstategreendyk`.
+  the OIDC subject. GitHub sends subjects with immutable IDs
+  (`repo:<owner>@<owner-id>/<repo>@<repo-id>:...`); `infra/bootstrap.sh` builds them. State lives in the Azure storage account `stoosetfstategreendyk`.
 - Target length is about 15 minutes. Put the timing and the speaker text in Marp presenter
   notes (HTML comments).
 
