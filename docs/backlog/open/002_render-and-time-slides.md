@@ -1,6 +1,6 @@
 # Render the slides and rehearse the timing
 
-Render with Marp (`npx @marp-team/marp-cli presentations/terraform/slides.md --pdf`, or the
+Render with Marp (`npx @marp-team/marp-cli present/slides.md --pdf`, or the
 Marp VS Code extension). Rehearse once with a timer against the times in the presenter notes.
 Cut slides if the run is over 15 minutes.
 

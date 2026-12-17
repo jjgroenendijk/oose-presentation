@@ -15,24 +15,28 @@ conversation alone.
   They are young. Use plain, short English sentences, explain jargon, and link ideas to OOP
   concepts where possible. Keep the audience out of the slide frontmatter.
 - Never use Java, or a Java tool, in the presentation or the demo.
-- The demo is scripted (`presentations/terraform/demo/demo.sh`) and deploys to Azure with the
-  `azurerm` provider. The presenter presses Enter before each step, and Enter is the only key
-  the demo needs. Keep it cheap, fast to create and destroy, and visible in a browser.
+- Repo layout: `present/` holds the slides (`slides.md`), the demo script (`demo.sh`) and its
+  runbook (`demo.md`). `infra/` holds all infrastructure code (Terraform, `bootstrap.sh`).
+  `app/` holds the demo web app; keep it super simple (static HTML). CI lives in
+  `.github/workflows/`.
+- Write slides as Marp markdown with YAML frontmatter.
+- The demo is scripted (`present/demo.sh`) and deploys to Azure with the `azurerm` provider.
+  The presenter presses Enter before each step, and Enter is the only key the demo needs.
+  Keep it cheap, simple, and visible in a browser.
 - Use the latest Terraform (Homebrew `hashicorp/tap/terraform`) and the latest Azure CLI
-  (Homebrew cask `azure-cli`). Terraform authenticates through `az login`.
+  (Homebrew cask `azure-cli`). Locally, Terraform authenticates through `az login`.
 - This repo is public on GitHub (`jjgroenendijk/oose-presentation`), including the course rubric
   docs. Never commit secrets, state files, or API keys.
-- The demo site is an Azure Static Web App (Free tier) on the apex domain `greendyk.com`, which
-  replaces the old GitHub Pages site. DNS is at mijn.host: API base
-  `https://mijn.host/api/v2/domains/{domain}/dns`, header `API-Key`, key in the env var
-  `MIJNHOST_API_KEY`. Keep the existing `MS=` TXT record when changing DNS.
-- A GitHub Actions pipeline runs Terraform: plan on pull requests (posted as a PR comment),
-  apply and site deploy on `main`. It logs in to Azure with OIDC, through an Entra app with
-  Contributor on the whole subscription (user's choice). State lives in an Azure storage account.
-- Do not use `westeurope` for storage accounts: the subscription is refused there
-  ("not accepting new customers").
-- Write slides as Marp markdown with YAML frontmatter in `presentations/terraform/slides.md`,
-  with demo files in `presentations/terraform/demo/`.
+- Stick to European Azure regions. Use `swedencentral`: `westeurope` refuses this subscription
+  ("not accepting new customers") for storage and Static Web Apps.
+- The site runs on Azure App Service (Linux, plan B1, user's choice) on the apex domain
+  `greendyk.com`, which replaces the old GitHub Pages site. DNS is at mijn.host and is set by
+  hand, once, by the user. Do not automate DNS. Keep the existing `MS=` TXT record.
+- GitHub Actions: `ci.yml` checks format, validate and shellcheck on every push. `deploy.yml`
+  plans on pull requests (posted as a PR comment), and applies and uploads `app/` on `main`.
+  It logs in to Azure with OIDC, through an Entra app with Contributor on the whole
+  subscription (user's choice). Do not add a GitHub `environment:` to the deploy job: it changes
+  the OIDC subject. State lives in the Azure storage account `stoosetfstategreendyk`.
 - Target length is about 15 minutes. Put the timing and the speaker text in Marp presenter
   notes (HTML comments).
 

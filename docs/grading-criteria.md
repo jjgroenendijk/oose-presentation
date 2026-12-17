@@ -42,7 +42,7 @@ bijdrage te leveren in forumdiscussies."*
 - Format: presentation, about 15 minutes, with a short live demo.
 - Subject: related to software engineering.
 - Chosen subject (2026-12-17): Infrastructure as Code with Terraform. Slides and demo in
-  `presentations/terraform/`.
+  `present/`, infrastructure in `infra/`, demo web app in `app/`.
 - Subjects already taken by others (avoid these and close overlaps):
   - Realtime technologies
   - Hexagonal Architecture
