@@ -7,7 +7,7 @@ A 15-minute presentation for the HAN OOSE course, with a live demo on Azure.
 
 | Directory | Contents |
 |-----------|----------|
-| `docs/presentation/` | Slides (Marp) |
+| `docs/` | Slides (Marp) and sources |
 | `present/` | Demo script and runbook |
 | `infra/` | Terraform for the web app and database |
 | `app/` | Tree app: frontend, controller, database |
