@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tree Register</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1 id="headline">Tree Register</h1>
+  <p>Every public tree in the city, one row per tree.</p>
+  <table>
+    <thead>
+      <tr><th>No.</th><th>Species</th><th>Location</th><th>Planted</th></tr>
+    </thead>
+    <tbody id="trees"></tbody>
+  </table>
+  <h2>Register a tree</h2>
+  <form>
+    <input name="species" placeholder="Species" required>
+    <input name="location" placeholder="Location" required>
+    <input name="planted" type="number" placeholder="Year" min="1800" max="2100" required>
+    <button>Register</button>
+  </form>
+  <script src="app.js"></script>
+</body>
+</html>
