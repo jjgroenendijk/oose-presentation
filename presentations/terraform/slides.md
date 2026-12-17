@@ -7,7 +7,6 @@ title: Infrastructure as Code with Terraform
 description: Kennisdeling session for OOSE students. Build servers from code instead of by hand.
 date: 2026-12-17
 duration: 15 min
-audience: OOSE students who study object-oriented programming, English as a second language
 format: presentation with live demo
 demo: demo/README.md
 ---
