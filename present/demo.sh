@@ -14,7 +14,7 @@ cd "$(dirname "$0")/../infra"
 
 AUTO="${DEMO_AUTO:-0}"
 RG="rg-oose-terraform-demo"
-SITE="https://greendyk.com"
+SITE="https://app-oose-greendyk.azurewebsites.net"
 BOLD=$'\e[1m'; DIM=$'\e[2m'; GREEN=$'\e[32m'; RESET=$'\e[0m'
 
 # Print a step title and its command, wait for Enter, then run the command.
@@ -60,7 +60,7 @@ printf '%sSubscription: %s%s\n' "$DIM" "$(az account show --query name -o tsv)" 
 # Part 1: Terraform on the laptop.
 
 step "1. The code: a web app is an object of a resource type" \
-  "grep -A6 'resource \"azurerm_linux_web_app\"' main.tf"
+  "grep -A6 'resource \"azurerm_linux_web_app\"' web.tf"
 
 step "2. The website is live, built by Terraform." \
   "open_site"
@@ -79,11 +79,11 @@ step "6. Apply: the code is the truth." \
 
 # Part 2: the same change through a pipeline.
 
-step "7. Change the app on a new branch." \
-  "git switch -c $BRANCH && sed -i '' 's|<h1 id=\"headline\">.*</h1>|<h1 id=\"headline\">$HEADLINE</h1>|' ../app/index.html && git diff"
+step "7. Change the frontend on a new branch." \
+  "git switch -c $BRANCH && sed -i '' 's|<h1 id=\"headline\">.*</h1>|<h1 id=\"headline\">$HEADLINE</h1>|' ../app/frontend/index.html && git diff"
 
 step "8. Commit, push, open a pull request." \
-  "git commit -qam 'feat(app): change headline' && git push -q -u origin $BRANCH && gh pr create --fill"
+  "git commit -qm 'feat(app): change headline' -- ../app/frontend/index.html && git push -q -u origin $BRANCH && gh pr create --fill"
 
 step "9. The pipeline checks the pull request and runs terraform plan." \
   "sleep 5 && gh pr checks --watch"
