@@ -109,6 +109,8 @@ IaC uses the same tools for servers.
 
 # Imperative or declarative?
 
+<style scoped>section { font-size: 28px; }</style>
+
 Imperative: a recipe. You write every step.
 
 ```sh
@@ -160,10 +162,8 @@ This is an analogy, not an exact match. Terraform has no inheritance, for exampl
 
 - A tool by HashiCorp, first released in 2014.
 - You write HCL: HashiCorp Configuration Language.
-- Providers connect Terraform to other systems:
-  Azure, AWS, Google Cloud, Docker, GitHub, and thousands more.
-- Since 2023 it uses the Business Source License (BSL). The community made a free,
-  open source copy: OpenTofu. Same language, same commands.
+- Providers connect Terraform to other systems: Azure, AWS, Google Cloud, Docker, GitHub, and thousands more.
+- Since 2023 it uses the Business Source License (BSL). The community made a free, open source copy: OpenTofu. Same language, same commands.
 - Not the same as ArgoCD: Terraform builds the infrastructure, ArgoCD deploys apps onto it.
 
 <!--
@@ -194,19 +194,17 @@ Say: Plan is like "git diff" for servers. It shows the difference before you do 
 
 # Demo
 
-greendyk.com: a tree register on Azure, built by Terraform. No clicks in the Azure portal.
-Three layers: frontend (HTML), controller (Python), database (PostgreSQL).
+A tree register on greendyk.com: frontend (HTML), controller (Python), database (PostgreSQL).
 
 On the laptop:
 
-1. Read the code, open the website.
-2. `plan`: does Azure match the code?
-3. Change something by hand. Let Terraform find it and fix it.
+1. Open the website, read the code.
+2. `plan`. Change something by hand. `plan` again, and fix it.
 
 In the pipeline:
 
-4. Change the website in a pull request.
-5. The pipeline plans. Merge. The pipeline applies and deploys.
+3. Change the website in a pull request: the pipeline plans.
+4. Merge: the pipeline applies and deploys.
 
 <!--
 Time: 7:00 to 12:00. Run present/demo.sh, see present/demo.md.
@@ -238,20 +236,21 @@ and only after a review. The reviewer reads the plan, like a code review for ser
 
 # Warning: the pipeline is a target
 
+<style scoped>section { font-size: 26px; }</style>
+
 December 2026, at HashiCorp, the company that makes Terraform:
 
-- Attackers took over two of HashiCorp's own bot accounts on GitHub.
-- The bots pushed code that stole pipeline secrets from about 12 repositories,
-  including the Azure provider we use today.
+- Attackers took over two of HashiCorp's own GitHub bot accounts.
+- The bots stole pipeline secrets from about 12 repositories, including the Azure provider.
 - HCP Terraform, the hosted version, was offline from 9 to 15 December.
-- HashiCorp found no changed releases. Terraform on your own laptop was not affected.
+- No release was changed. Terraform on your own laptop was not affected.
 
 What we learn:
 
 - A pipeline can read every secret you give it. Give it as little as possible.
-- Commit the lock file `.terraform.lock.hcl`. It fixes the exact provider version and checksum.
-- Do not upgrade providers automatically. Review the upgrade, like any code change.
-- Use OIDC instead of stored passwords: short tokens, only for the `main` branch.
+- Commit the lock file `.terraform.lock.hcl`: exact provider versions and checksums.
+- Do not upgrade providers automatically. Review upgrades like any code change.
+- Use OIDC instead of stored passwords: short tokens, only for `main`.
 
 <!--
 Time: 12:00 to 12:45.
@@ -268,6 +267,8 @@ Sources: HashiCorp bulletin HCSEC-2026-64, Aikido, SafeDep, Fireship.
 
 # State: Terraform's memory
 
+<style scoped>section { font-size: 26px; }</style>
+
 Terraform compares three things:
 
 | What | Where |
@@ -280,8 +281,7 @@ The plan is the difference.
 
 - Do not edit the state file by hand.
 - Do not put it in Git. It can contain passwords.
-- Teams store it remotely and lock it, so two people cannot apply at the same time.
-  Our state is in an Azure storage account.
+- Store it remotely and lock it, so two people cannot apply at once. Ours is in Azure storage.
 
 <!--
 Time: 12:45 to 13:30.
@@ -315,8 +315,7 @@ Goal 1 is checked in the closing question on the next slide.
 2. `init`, `plan`, `apply`.
 3. `terraform plan`.
 4. A class. The resource block `site` is the object.
-5. Terraform forgot what it made. It tries to create everything again,
-   and fails because the resources already exist in Azure.
+5. Terraform forgot what it made. It tries to create everything again, and fails because the resources already exist in Azure.
 6. Only after a merge to `main`. A pull request only gets a plan.
 
 Last question: in one sentence, why would a team use IaC?
@@ -329,35 +328,34 @@ Ask: Did we reach the goals? Quick thumbs up or down.
 
 ---
 
-# Sources
+# Sources: Terraform and IaC
 
-- HashiCorp. Terraform documentation. https://developer.hashicorp.com/terraform/docs
-- HashiCorp. Get started with Terraform on Azure.
-  https://developer.hashicorp.com/terraform/tutorials/azure-get-started
+<style scoped>section { font-size: 24px; }</style>
+
+- HashiCorp. [Terraform documentation](https://developer.hashicorp.com/terraform/docs).
+- HashiCorp. [Get started with Terraform on Azure](https://developer.hashicorp.com/terraform/tutorials/azure-get-started).
+- HashiCorp. [Automate Terraform with GitHub Actions](https://developer.hashicorp.com/terraform/tutorials/automation/github-actions).
+- HashiCorp. [Dependency lock file](https://developer.hashicorp.com/terraform/language/files/dependency-lock).
+- HashiCorp. [AzureRM provider](https://registry.terraform.io/providers/hashicorp/azurerm).
+- HashiCorp (2023-08-10). [HashiCorp adopts Business Source License](https://www.hashicorp.com/blog/hashicorp-adopts-business-source-license).
+- [OpenTofu](https://opentofu.org).
 - Morris, K. (2020). Infrastructure as Code (2nd ed.). O'Reilly.
 - Brikman, Y. (2022). Terraform: Up and Running (3rd ed.). O'Reilly.
-- Fowler, M. (2016). InfrastructureAsCode.
-  https://martinfowler.com/bliki/InfrastructureAsCode.html
-- HashiCorp (2023-08-10). HashiCorp adopts Business Source License.
-  https://www.hashicorp.com/blog/hashicorp-adopts-business-source-license
-- OpenTofu. https://opentofu.org
-- HashiCorp. AzureRM provider.
-  https://registry.terraform.io/providers/hashicorp/azurerm
-- Microsoft. App Service overview.
-  https://learn.microsoft.com/en-us/azure/app-service/overview
-- Microsoft. Use GitHub Actions to connect to Azure with OpenID Connect.
-  https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect
-- HashiCorp. Automate Terraform with GitHub Actions.
-  https://developer.hashicorp.com/terraform/tutorials/automation/github-actions
-- HashiCorp. Dependency lock file.
-  https://developer.hashicorp.com/terraform/language/files/dependency-lock
-- HashiCorp (2026-12-07, updated 2026-12-15). HCSEC-2026-64: Security update regarding
-  HashiCorp CI systems. https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844
-- Aikido. HashiCorp suspends HCP Terraform after finding unauthorized access.
-  https://www.aikido.dev/blog/hcp-terraform-unauthorized-access
-- SafeDep. Two HashiCorp bots pushed secret-stealing code to 12 repositories.
-  https://safedep.io/blog/hashicorp-ci-bot-secret-theft
-- Fireship (2026-12-11). The company that guards your secrets just lost its own...
-  https://www.youtube.com/watch?v=JQ9DVTD6fGw
+- Fowler, M. (2016). [InfrastructureAsCode](https://martinfowler.com/bliki/InfrastructureAsCode.html).
+
+---
+
+# Sources: Azure, GitHub, security
+
+<style scoped>section { font-size: 24px; }</style>
+
+- Microsoft. [App Service overview](https://learn.microsoft.com/en-us/azure/app-service/overview).
+- Microsoft. [Use GitHub Actions to connect to Azure with OpenID Connect](https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect).
+- HashiCorp (2026-12-07, updated 2026-12-15). [HCSEC-2026-64: Security update regarding HashiCorp CI systems](https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844).
+- Aikido. [HashiCorp suspends HCP Terraform after finding unauthorized access](https://www.aikido.dev/blog/hcp-terraform-unauthorized-access).
+- SafeDep. [Two HashiCorp bots pushed secret-stealing code to 12 repositories](https://safedep.io/blog/hashicorp-ci-bot-secret-theft).
+- Fireship (2026-12-11). [The company that guards your secrets just lost its own...](https://www.youtube.com/watch?v=JQ9DVTD6fGw)
+
+Slides and demo code: [github.com/jjgroenendijk/oose-presentation](https://github.com/jjgroenendijk/oose-presentation)
 
 Questions?

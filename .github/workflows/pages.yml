@@ -25,7 +25,7 @@ jobs:
       - name: Build slides
         run: |
           npm install --global @marp-team/marp-cli@4
-          marp docs/presentation/slides.md -o _site/index.html
+          marp --no-stdin docs/presentation/slides.md -o _site/index.html
           cp -r docs/presentation/images _site/
 
       - uses: actions/configure-pages@v6
