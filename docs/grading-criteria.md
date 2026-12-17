@@ -114,7 +114,7 @@ Slots are limited, so claim one early. Check the current toetsrooster / Brightsp
 
 - [ ] Topic chosen that is relevant for OOSE students
 - [ ] Content fact-checked (criterion 1, the gate)
-- [ ] Source list with several different kinds of sources, shown in the slides (criterion 2)
+- [ ] Source list with several different kinds of sources in `docs/sources.md`, linked from the last slide (criterion 2)
 - [ ] Content and examples pitched at OOSE students (criterion 3)
 - [ ] Agenda slide and clear intro / body / conclusion (criterion 4)
 - [ ] Learning objectives slide at the start; every section maps to an objective (criterion 5)

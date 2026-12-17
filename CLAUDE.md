@@ -37,7 +37,10 @@ conversation alone.
   It logs in to Azure with OIDC, through an Entra app with Contributor on the whole
   subscription (user's choice). Do not add a GitHub `environment:` to the deploy job: it changes
   the OIDC subject. GitHub sends subjects with immutable IDs
-  (`repo:<owner>@<owner-id>/<repo>@<repo-id>:...`); `infra/bootstrap.sh` builds them. State lives in the Azure storage account `stoosetfstategreendyk`.
+  (`repo:<owner>@<owner-id>/<repo>@<repo-id>:...`); `infra/bootstrap/` builds them. State lives
+  in the Azure storage account `stoosetfstategreendyk`.
+- Do not list sources in the slides. Keep them in `docs/sources.md` and link it from the last
+  slide.
 - Target length is about 15 minutes. Put the timing and the speaker text in Marp presenter
   notes (HTML comments).
 
