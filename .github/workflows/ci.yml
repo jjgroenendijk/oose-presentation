@@ -30,3 +30,6 @@ jobs:
 
       - name: Shellcheck
         run: shellcheck present/demo.sh
+
+      - name: Python syntax
+        run: python3 -m py_compile app/controller/app.py
