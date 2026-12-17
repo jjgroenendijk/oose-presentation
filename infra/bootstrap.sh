@@ -39,19 +39,29 @@ fi
 az ad sp show --id "$APP_ID" -o none 2>/dev/null || az ad sp create --id "$APP_ID" -o none
 
 # Trust GitHub tokens only from this repo: the main branch, and pull requests.
-add_federated_credential() {
-  local name="$1" subject="$2"
-  if [[ -z "$(az ad app federated-credential list --id "$APP_ID" --query "[?name=='$name'].name" -o tsv)" ]]; then
-    az ad app federated-credential create --id "$APP_ID" -o none --parameters "{
-      \"name\": \"$name\",
-      \"issuer\": \"https://token.actions.githubusercontent.com\",
-      \"subject\": \"$subject\",
-      \"audiences\": [\"api://AzureADTokenExchange\"]
-    }"
+# GitHub puts immutable IDs in the token subject: repo:<owner>@<owner-id>/<repo>@<repo-id>:...
+OWNER_ID="$(gh api "repos/$REPO" -q .owner.id)"
+REPO_ID="$(gh api "repos/$REPO" -q .id)"
+SUBJECT_PREFIX="repo:${REPO%%/*}@$OWNER_ID/${REPO#*/}@$REPO_ID"
+
+set_federated_credential() {
+  local name="$1" subject="$2" params current
+  params="{
+    \"name\": \"$name\",
+    \"issuer\": \"https://token.actions.githubusercontent.com\",
+    \"subject\": \"$subject\",
+    \"audiences\": [\"api://AzureADTokenExchange\"]
+  }"
+  current="$(az ad app federated-credential list --id "$APP_ID" --query "[?name=='$name'].subject" -o tsv)"
+  if [[ -z "$current" ]]; then
+    az ad app federated-credential create --id "$APP_ID" --parameters "$params" -o none
+  elif [[ "$current" != "$subject" ]]; then
+    az ad app federated-credential update --id "$APP_ID" --federated-credential-id "$name" \
+      --parameters "$params" -o none
   fi
 }
-add_federated_credential github-main "repo:$REPO:ref:refs/heads/main"
-add_federated_credential github-pull-request "repo:$REPO:pull_request"
+set_federated_credential github-main "$SUBJECT_PREFIX:ref:refs/heads/main"
+set_federated_credential github-pull-request "$SUBJECT_PREFIX:pull_request"
 
 # A new service principal can take a moment before role assignment sees it.
 for attempt in 1 2 3 4 5 6; do
