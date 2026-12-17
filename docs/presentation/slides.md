@@ -5,15 +5,48 @@ lang: en
 title: Infrastructure as Code with Terraform
 ---
 
+<style>
+section.compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 1em;
+  align-content: center;
+  align-items: start;
+}
+section.compare > h1 {
+  grid-column: 1 / -1;
+}
+section.compare > p:nth-of-type(1) {
+  grid-column: 1;
+  grid-row: 2;
+}
+section.compare > p:nth-of-type(2) {
+  grid-column: 2;
+  grid-row: 2;
+}
+section.compare > pre:nth-of-type(1) {
+  grid-column: 1;
+  grid-row: 3;
+}
+section.compare > pre:nth-of-type(2) {
+  grid-column: 2;
+  grid-row: 3;
+}
+section.compare > p:nth-of-type(3) {
+  grid-column: 1 / -1;
+  grid-row: 4;
+}
+</style>
+
 # Infrastructure as Code
 ## with Terraform
 
-You build cloud infrastructure by writing code.
+Build cloud infrastructure by writing code.
 
 <!--
-Time: 0:00 to 0:30.
-Say: Hi. You already know Azure, AWS and Google Cloud. You know how to click a server
-together in the portal. Today you learn how to write that server down as code.
+Tijd: 0:00 tot 0:30.
+Introductie.
+Met cloud infrastructure bedoelen we bijvoorbeeld de configuratie van AWS, Azure, GCP.
 -->
 
 ---
@@ -22,61 +55,86 @@ together in the portal. Today you learn how to write that server down as code.
 
 After this session you can:
 
-1. Explain what Infrastructure as Code (IaC) is, and why teams use it.
+1. Explain what Infrastructure as Code (IaC) is.
 2. Explain the difference between imperative and declarative code.
 3. Read a small Terraform file and say what it creates.
 4. Name the steps `init`, `plan`, `apply` and `destroy`, and read a plan.
-5. Explain what the state file is and where you store it.
-6. Explain how a pipeline runs Terraform for a pull request and for `main`.
+5. Explain what the state file is.
+6. Explain how a pipeline runs Terraform.
 
 <!--
-Time: 0:30 to 1:00.
-Say: Keep these six goals in mind. At the end we check them together.
+0:30 - 1:00.
+
+De leerdoelen voor jullie voor deze presentatie zijn:
+
+1. Uitleggen wat IaC is
+2. Uitleggen wat het verschil tussen imperatief en declaratief is.
+3. Een terraform bestand lezen
+4. De gebruikelijke terraform stappen benoemen: init, plan, apply, destroy
+5. Uitlegggen wat een state file is
+6. Uitleggen hoe een pipeline Terraform kan uitvoeren.
 -->
 
 ---
 
 # ClickOps
 
-You need a web app, a database and a network. You open the Azure portal, the AWS
-console or the Google Cloud console, and you click.
+You need a web app, a database or a network change.
+You open the cloud portal, and you click.
+It works once.
+Then you need it again for test, for production, and for a teammate.
 
-It works once. Then you need it again for test, for production, and for a teammate.
-
-- Every copy ends up a little different.
+- Every copy is hopefully the same?
 - Nobody knows who changed what, or why.
 - Nobody can rebuild it quickly after a mistake.
 
 <!--
-Time: 1:00 to 1:45.
-Ask: Who has built something in a cloud portal and could not remember all the settings
-a week later? Hands up.
-Say: People call this "ClickOps". Servers built by hand drift apart over time. We call
-them "snowflake servers", because no two are the same.
+Tijd: 1:00 tot 1:45.
+
+Mensen maken fouten.
+Houden niet van repetitief werk.
+Om audit logs door te spitten om wijzigingen te checken is vermoeiend.
 -->
 
 ---
 
 # Infrastructure as Code
 
-You write your infrastructure down in text files. You treat those files like normal
-code.
+Write infrastructure in code
 
-- You keep them in Git, with history.
+- Keep it in Git, with history.
 - A teammate reviews every change in a pull request.
 - You run the same files again and get the same result.
 - You build test and production from the same code.
 
-> Infrastructure as Code is an approach to infrastructure automation based on
-> practices from software development. (Kief Morris)
-
 <!--
-Time: 1:45 to 2:15.
-Say: You already know Git, pull requests and code reviews. IaC uses them for
-infrastructure too.
+Tijd: 1:45 tot 2:15.
+
+IaC lost de problemen van ClickOps op
+
+- Geschiedenis:
+  Git laat zien wie wat veranderde, wanneer en waarom.
+  Je hoeft geen audit logs meer door te spitten.
+- Review:
+  Teamgenoot ziet elke wijziging voordat hij live gaat.
+  Fouten vang je vroeg.
+- Herhaalbaar. 
+  Dezelfde code geeft elke keer hetzelfde resultaat.
+  Geen repetitief klikwerk meer.
+- Gelijke omgevingen:
+  Test en productie komen uit dezelfde code.
+  Wat in test werkt, werkt ook in productie.
+- Snel herstellen:
+  Gaat iets mis, dan bouw je alles opnieuw op uit de code.
+  Of zet een oude commit terug.
+- Documentatie:
+  Code beschrijft precies wat er draait.
+
 -->
 
 ---
+
+<!-- _class: compare -->
 
 # Imperative or declarative?
 
@@ -85,9 +143,10 @@ infrastructure too.
 Imperative code is a recipe. You write down every step.
 
 ```sh
-az webapp create --name "app-oose-$RANDOM" \
-  --resource-group rg-oose-terraform-demo --plan asp-oose-terraform-demo
-# Run it twice? Now you have two web apps.
+az webapp create \
+  --name "app-oose-$RANDOM" \
+  --resource-group rg-oose-terraform-demo \
+  --plan asp-oose-terraform-demo
 ```
 
 Declarative code is an order in a restaurant. You say what you want.
@@ -97,37 +156,306 @@ resource "azurerm_linux_web_app" "site" {
   name = "app-oose-greendyk"
   # ...
 }
-# Run it twice? "No changes". You still have one.
 ```
 
 <!--
-Time: 2:15 to 3:00.
-Say: The az, aws and gcloud CLIs are imperative. Run the script twice, and it does every
-step twice. Terraform is declarative. It compares what you want with what exists, and
-only does the difference.
-When running something twice gives the same result, we call it idempotent.
+Tijd: 2:15 tot 3:00.
+
+Een script met CLI stappen is imperatief. Draai je het 2x, dan wordt alles 2 keer uitgevoerd.
+Zeg: De CLI's az, aws en gcloud zijn imperative. Draai je het script twee keer, dan doet
+het elke stap twee keer.
+
+Terraform is declaratief.
+Het vergelijkt wat je wilt met wat er bestaat, en voert alleen het verschil uit.
+
+Geeft iets bij twee keer draaien hetzelfde resultaat? Dan heet dat idempotent.
 -->
 
 ---
 
-# Just like OOP
+<!-- _class: compare -->
 
-| OOP | Terraform |
-|-----|-----------|
-| Class | Resource type, such as `azurerm_linux_web_app` |
-| Object | Resource block, such as `site` |
-| Fields | Arguments, such as `name`, `location` and `https_only` |
-| `new` three times | `count = 3` |
-| Class with constructor and getters | Module with input variables and outputs |
+# OOP: a class is a resource type
 
-A Terraform file is a list of objects that should exist.
+<style scoped>section { font-size: 28px; }</style>
+
+In Python, you import a class that someone else wrote:
+
+```python
+from azure_classes import LinuxWebApp
+```
+
+In Terraform, the provider brings the classes:
+
+```hcl
+terraform {
+  required_providers {
+    azurerm = { source = "hashicorp/azurerm" }
+  }
+}
+# Brings azurerm_linux_web_app,
+# azurerm_resource_group, ...
+```
 
 <!--
-Time: 3:00 to 3:30.
-Say: The provider gives you the classes. You write the objects. Terraform creates them.
-A module groups several resources into one reusable block, the way a class hides its
-fields. Teams share modules in the Terraform Registry.
-The comparison is not perfect. Terraform has no inheritance, for example.
+Tijd: 3:00 tot 3:30.
+
+Een class schrijf je meestal niet zelf.
+Je haalt hem uit een library.
+In Terraform heet die library een provider.
+
+- azurerm:
+  Brengt honderden resource types mee.
+  Eén voor elk soort ding in Azure.
+- Bron:
+  infra/providers.tf.
+  `terraform init` downloadt de provider.
+-->
+
+---
+
+<!-- _class: compare -->
+
+# OOP: an object is a resource block
+
+<style scoped>section { font-size: 28px; }</style>
+
+Python makes an object from a class:
+
+```python
+site = LinuxWebApp(
+    name="app-oose-greendyk",
+    location="northeurope",
+)
+```
+
+Terraform describes an object that should exist:
+
+```hcl
+resource "azurerm_linux_web_app" "site" {
+  name     = "app-oose-greendyk"
+  location = "northeurope"
+}
+```
+
+The type is the class.
+`site` is the variable name.
+
+<!--
+Tijd: 3:30 tot 4:00.
+
+Python maakt het object in het geheugen.
+Stopt het programma, dan is het object weg.
+
+Terraform maakt het object echt aan in Azure.
+Het blijft bestaan.
+
+`site` is alleen de naam in je code.
+In Azure heet de web app app-oose-greendyk.
+-->
+
+---
+
+<!-- _class: compare -->
+
+# OOP: fields are arguments and attributes
+
+<style scoped>section { font-size: 26px; }</style>
+
+In Python, an object reads fields of other objects:
+
+```python
+site = LinuxWebApp(
+    plan_id=plan.id,
+)
+
+print(site.default_hostname)
+```
+
+Terraform works the same way:
+
+```hcl
+resource "azurerm_linux_web_app" "site" {
+  service_plan_id = azurerm_service_plan.web.id
+}
+
+output "url" {
+  value = azurerm_linux_web_app.site.default_hostname
+}
+```
+
+<!--
+Tijd: 4:00 tot 4:30.
+
+- Arguments:
+  Geef je zelf mee, zoals de naam.
+- Attributes:
+  Krijg je terug van Azure, zoals het id of de hostname.
+  Die ken je pas nadat Azure het object heeft gemaakt.
+- Volgorde:
+  Elke verwijzing vertelt Terraform wat eerst moet.
+  Eerst het service plan, dan de web app.
+
+Bron: infra/web.tf en infra/outputs.tf.
+-->
+
+---
+
+<!-- _class: compare -->
+
+# OOP: `new` in a loop is `count`
+
+<style scoped>section { font-size: 28px; }</style>
+
+Python makes three objects in a loop:
+
+```python
+sites = [
+    LinuxWebApp(name=f"app-oose-{i}")
+    for i in range(3)
+]
+```
+
+Terraform uses `count`:
+
+```hcl
+resource "azurerm_linux_web_app" "site" {
+  count = 3
+  name  = "app-oose-${count.index}"
+}
+```
+
+<!--
+Tijd: 4:30 tot 5:00.
+
+count = 3 geeft drie web apps: app-oose-0, app-oose-1 en app-oose-2.
+Zet je count op 2, dan verwijdert Terraform er één.
+Je zegt hoeveel je wilt, niet hoe.
+Dat is weer declaratief.
+
+Voor een lijst met namen gebruik je for_each.
+-->
+
+---
+
+<!-- _class: compare -->
+
+# OOP: a module is a class
+
+<style scoped>section { font-size: 26px; }</style>
+
+A Python class hides its parts:
+
+```python
+class Website:
+    def __init__(self, name):
+        self._app = LinuxWebApp(name=name)
+        self._db = PostgresServer(name=name)
+
+    @property
+    def url(self):
+        return self._app.default_hostname
+```
+
+A Terraform module takes variables and gives outputs:
+
+```hcl
+module "shop" {
+  source = "./modules/website"
+  name   = "shop"
+}
+# Read the result with module.shop.url
+```
+
+<!--
+Tijd: 5:00 tot 5:30.
+
+Een module is een map met .tf-bestanden.
+In ./modules/website staan de web app, de database, variable "name" en output "url".
+
+- Variables:
+  De parameters van de constructor.
+  Daar geef je waarden mee.
+- Outputs:
+  De getters.
+- Inhoud:
+  Hoeft de gebruiker niet te kennen.
+
+Teams delen modules in de Terraform Registry.
+Onze demo gebruikt geen modules, zo zie je alles in één oogopslag.
+
+De vergelijking klopt niet helemaal.
+Terraform kent geen inheritance en geen methods.
+-->
+
+---
+
+<!-- _class: compare -->
+
+# OOP: an adapter with modules
+
+<style scoped>section { font-size: 26px; }</style>
+
+`modules/postgres-azure`:
+
+`modules/postgres-aws`:
+
+```hcl
+variable "size" {}
+
+resource "azurerm_postgresql_flexible_server" "db" {
+  sku_name = { small = "B_Standard_B1ms" }[var.size]
+}
+
+output "host" {
+  value = azurerm_postgresql_flexible_server.db.fqdn
+}
+```
+
+```hcl
+variable "size" {}
+
+resource "aws_db_instance" "db" {
+  engine         = "postgres"
+  instance_class = { small = "db.t4g.micro" }[var.size]
+}
+
+output "host" {
+  value = aws_db_instance.db.address
+}
+```
+
+Same input `size`, same output `host`.
+Switch cloud by changing one line: `source = "./modules/postgres-aws"`.
+
+<!--
+Tijd: 5:30 tot 6:00.
+
+Dit is het adapter pattern.
+Eén interface: variable "size" erin, output "host" eruit.
+Per cloud een module die dat vertaalt.
+
+De rest van de code kent alleen de interface:
+module "db" { source = "./modules/postgres-azure", size = "small" }
+PGHOST = module.db.host
+
+Beperkingen:
+
+- Geen echte interface:
+  Terraform controleert niet of beide modules dezelfde variables en outputs hebben.
+  Het is een afspraak, geen contract.
+- source kan geen variable zijn:
+  Kiezen met var.cloud kan alleen met twee module blocks en count.
+  Dat wordt rommelig.
+  Meestal kies je per omgeving een andere root-map.
+- Kleinste gemene deler:
+  De interface bevat alleen wat elke cloud heeft.
+  Specifieke features, zoals firewall rules of security groups, regel je per module.
+- "small" is niet overal gelijk:
+  B1ms op Azure en t4g.micro op AWS verschillen in geheugen, prijs en snelheid.
+- In de praktijk:
+  Bijna niemand wisselt echt van cloud.
+  Teams gebruiken dit patroon vooral om één module in veel projecten te hergebruiken.
 -->
 
 ---
@@ -144,17 +472,53 @@ The comparison is not perfect. Terraform has no inheritance, for example.
 | Pulumi | Many clouds, in Python, TypeScript, Go or C# |
 | Terraform and OpenTofu | Many clouds, in HCL |
 
-A provider is a plugin that talks to one API. Terraform has providers for Azure, AWS,
-Google Cloud, GitHub, Cloudflare and thousands more.
+A provider is a plugin for one API.
+Terraform has providers for Azure, AWS, Google Cloud, GitHub, Cloudflare and thousands more.
 
 <!--
-Time: 3:30 to 4:15.
-Say: Each cloud has its own IaC tool. Those only work for that cloud. Terraform works
-for all of them, with the same language and the same workflow. You still write
-different resources per cloud: an Azure web app is not an AWS Lambda.
-HashiCorp released Terraform in 2014. Since 2023 it uses the Business Source License,
-so it is no longer open source. OpenTofu is the open source fork. The Linux Foundation
-runs it, and it uses the same language and commands.
+Tijd: 6:00 tot 6:45.
+
+Elke cloud heeft een eigen IaC-tool.
+Die werkt alleen voor die cloud.
+Terraform werkt voor allemaal, met dezelfde taal en workflow.
+Je schrijft wel per cloud andere resources.
+Een Azure web app is geen AWS Lambda.
+
+- Geschiedenis:
+  HashiCorp bracht Terraform uit in 2014.
+- Licentie:
+  Sinds 2023 Business Source License, dus geen open source meer.
+- OpenTofu:
+  Open source fork, beheerd door de Linux Foundation.
+  Zelfde taal, zelfde commands.
+
+Pulumi ondersteunt meer talen, niet meer clouds.
+Veel Pulumi providers zijn afgeleid van de Terraform providers.
+
+Nadelen van Pulumi:
+
+- Complexe code:
+  Met loops, if's en libraries wordt infrastructure een programma.
+  Een reviewer moet de code in zijn hoofd uitvoeren om te zien wat er gemaakt wordt.
+  HCL is bewust beperkt, zo blijft een .tf-bestand een leesbare lijst.
+- Meer onderdelen:
+  Je hebt een runtime en package manager nodig, zoals Node.js met npm of Python met pip.
+  Op elke laptop en in elke pipeline.
+  Terraform is één binary.
+- Providers lopen achter:
+  Nieuwe features komen vaak eerst in Terraform.
+  Uitzondering: azure-native, direct gegenereerd uit de Azure API.
+- State:
+  Standaard in Pulumi Cloud, betaald per resource voor teams.
+  S3 of Azure Blob kan ook, maar vraagt extra werk.
+- Kleinere community:
+  Minder voorbeelden, modules en vacatures.
+  Terraform is de standaard.
+
+Voordeel van Pulumi: open source onder Apache 2.0.
+
+Pulumi past bij teams van developers die infrastructure in hun eigen taal willen testen.
+Terraform past bij gemengde teams waar iedereen de infrastructure moet kunnen lezen.
 -->
 
 ---
@@ -178,10 +542,14 @@ resource "azurerm_resource_group" "demo" {
 - `name`, `location` and `tags` are the arguments.
 
 <!--
-Time: 4:15 to 4:45.
-Say: This comes from our demo, from infra/main.tf. On AWS you would write
-aws_s3_bucket or aws_instance. The shape stays the same.
-Note the managed_by tag. We change it by hand later in the demo.
+Tijd: 6:45 tot 7:15.
+
+Komt uit onze demo: infra/main.tf.
+Op AWS schrijf je aws_s3_bucket of aws_instance.
+De vorm blijft hetzelfde.
+
+Let op de tag managed_by.
+Die passen we straks in de demo met de hand aan.
 -->
 
 ---
@@ -193,14 +561,18 @@ Note the managed_by tag. We change it by hand later in the demo.
 3. `terraform apply` makes the changes.
 4. `terraform destroy` removes everything.
 
-In a plan, `+` means create, `~` means update in place, `-` means delete, and `-/+`
-means delete and create again.
+In a plan:
+`+` create, `~` update in place, `-` delete, `-/+` delete and create again.
 
 <!--
-Time: 4:45 to 5:15.
-Say: A plan is like "git diff" for infrastructure. Always read it before you apply.
-Watch out for -/+. Some changes, like a new name, force Terraform to delete the resource
-and create a new one. For a database, that means you lose the data.
+Tijd: 7:15 tot 7:45.
+
+Een plan is als "git diff" voor infrastructure.
+Lees hem altijd voordat je apply draait.
+
+- Let op -/+:
+  Sommige wijzigingen, zoals een nieuwe naam, dwingen delete en create af.
+  Bij een database ben je dan je data kwijt.
 -->
 
 ---
@@ -209,7 +581,8 @@ and create a new one. For a database, that means you lose the data.
 
 <style scoped>section { font-size: 28px; }</style>
 
-Terraform remembers what it created. This memory is the state file.
+Terraform remembers what it created.
+This memory is the state file.
 
 On every plan, Terraform compares three things:
 
@@ -219,16 +592,21 @@ On every plan, Terraform compares three things:
 | What Terraform made before | The state file `terraform.tfstate` |
 | What really exists | The cloud, read through the provider |
 
-Does the cloud differ from your code? That is called drift. The plan shows it.
+Cloud differs from code? That is drift. The plan shows it.
 
 - Keep the state out of Git. It can contain passwords.
-- Store it remotely, in Azure Storage, S3 or Cloud Storage, and lock it. Then two people
-  cannot apply at the same time.
+- Store it remotely and lock it. Then two people cannot apply at once.
 
 <!--
-Time: 5:15 to 6:00.
-Say: Without the state, Terraform does not know which resources belong to it. We keep
-ours in an Azure storage account. So my laptop and the pipeline use the same state.
+Tijd: 7:45 tot 8:30.
+
+Zonder state weet Terraform niet welke resources van hem zijn.
+
+- Remote opslag:
+  Azure Storage, S3 of Cloud Storage.
+  Wij gebruiken een Azure storage account.
+- Gedeeld:
+  Mijn laptop en de pipeline gebruiken dezelfde state.
 -->
 
 ---
@@ -237,7 +615,8 @@ ours in an Azure storage account. So my laptop and the pipeline use the same sta
 
 <style scoped>section { font-size: 28px; }</style>
 
-The demo app is a register of trees. Terraform builds:
+The demo app is a register of trees.
+Terraform builds:
 
 - an App Service plan and a Linux web app for the Python controller and frontend
 - an Azure Database for PostgreSQL server
@@ -248,59 +627,45 @@ The web app needs the address of the database:
 PGHOST = azurerm_postgresql_flexible_server.db.fqdn
 ```
 
-Because of this reference, Terraform creates the database first. You do not write down
-the order.
+This reference makes Terraform create the database first.
+You do not write down the order.
 
 <!--
-Time: 6:00 to 6:30.
-Say: An object that points to another object: you know this from OOP. Terraform builds
-a dependency graph from these references. It creates independent resources in parallel.
--->
+Tijd: 8:30 tot 9:00.
 
----
-
-# Day 0, day 1, day 2
-
-<style scoped>section { font-size: 28px; }</style>
-
-| Day | What happens | In our demo |
-|-----|--------------|-------------|
-| Day 0 | Accounts, logins and state storage | `infra/bootstrap/` |
-| Day 1 | The first deploy | first `terraform apply` of `infra/` |
-| Day 2 and later | Changes, resizing, patches, scaling | a pull request |
-| Last day | Removing it | `terraform destroy` |
-
-Most of the work happens on day 2.
-
-<!--
-Time: 6:30 to 7:15.
-Say: Building something once is easy. The hard part is years of small changes.
-Example: the database is too small. You change the SKU in the code, read the plan and
-apply. No clicking.
+Een object dat naar een ander object wijst, ken je uit OOP.
+Terraform maakt van deze verwijzingen een dependency graph.
+Resources die niet van elkaar afhangen, maakt hij tegelijk aan.
 -->
 
 ---
 
 # Demo
 
-The tree app is live on greendyk.com.
+Tree app is live on app-oose-greendyk.azurewebsites.net.
 
 On the laptop:
 
-1. We open the website and read the code.
-2. We run `plan`. Someone changes Azure by hand. `plan` sees the drift, and `apply`
-   fixes it.
+1. Open the website and read the code.
+2. Run `plan`. Change Azure by hand. `plan` sees the drift. `apply` fixes it.
 
 In the pipeline:
 
-3. We change the website in a pull request. The pipeline runs `plan`.
-4. We merge. The pipeline runs `apply` and deploys.
+3. Change the website in a pull request. The pipeline runs `plan`.
+4. Merge. The pipeline runs `apply` and deploys.
 
 <!--
-Time: 7:15 to 11:45. Run present/demo.sh, see present/demo.md.
-Switch to the terminal with a large font. Keep the Azure portal open in a second tab.
-While the pipeline runs (steps 9 and 11), show the next slide and explain it.
-If the demo fails, play the backup video.
+Tijd: 9:45 tot 14:15.
+
+Start present/demo.sh, zie present/demo.md.
+
+- Scherm:
+  Terminal met groot lettertype.
+  Azure portal open in een tweede tab.
+- Pipeline draait (stap 9 en 11):
+  Toon de volgende slide en leg hem uit.
+- Demo faalt:
+  Speel de backup-video af.
 -->
 
 ---
@@ -313,18 +678,22 @@ If the demo fails, play the backup video.
 | Merge to `main` | Runs `terraform apply` and uploads the website. |
 
 - Nobody applies from a laptop. A teammate reviews every plan.
-- The pipeline logs in with OIDC. GitHub gives it a short-lived token, so the repository
-  holds no cloud password.
-- A next step is policy as code. A tool checks the plan before apply, for example "no
-  database open to the whole internet".
+- The pipeline logs in with OIDC. No cloud password in the repository.
+- Next step: policy as code. A tool checks the plan before apply.
 
 <!--
-Show this slide while the pipeline runs.
-Say: This is the same plan and apply as on the laptop. Now GitHub runs it, and only
-after a review.
-OIDC works the same on AWS and Google Cloud: a role that trusts tokens from GitHub.
-Tools for policy as code are Open Policy Agent and HashiCorp Sentinel. Our demo leaves
-this out to stay small.
+Toon deze slide terwijl de pipeline draait.
+
+Zelfde plan en apply als op de laptop.
+Nu draait GitHub het, en pas na een review.
+
+- OIDC:
+  GitHub geeft de pipeline een token dat kort geldig is.
+  Werkt op AWS en Google Cloud hetzelfde: een role die tokens van GitHub vertrouwt.
+- Policy as code:
+  Voorbeeldregel: "geen database open voor het hele internet".
+  Tools: Open Policy Agent en HashiCorp Sentinel.
+  Onze demo laat dit weg om klein te blijven.
 -->
 
 ---
@@ -333,14 +702,14 @@ this out to stay small.
 
 <style scoped>section { font-size: 26px; }</style>
 
-In December 2026 this happened at HashiCorp itself:
+December 2026, at HashiCorp itself:
 
 - Attackers took over two HashiCorp bot accounts on GitHub.
 - They stole pipeline secrets from about 12 repositories, including the Azure provider.
 - HCP Terraform, the hosted version, was down from 9 to 15 December.
-- No release was changed. Terraform on your own laptop was not affected.
+- No release was changed. Terraform on your laptop was not affected.
 
-What do you learn from this?
+Lessons:
 
 - A pipeline can read every secret you give it. Give it as few as possible.
 - Commit the lock file `.terraform.lock.hcl`. It pins provider versions and checksums.
@@ -348,14 +717,19 @@ What do you learn from this?
 - Use OIDC instead of stored passwords.
 
 <!--
-Time: 11:45 to 12:30.
-Say: The pipeline makes us safer, because a teammate checks every change. But the
-pipeline also has a lot of power. That is why attackers want it. This happened two weeks
-ago, at the company that makes Terraform.
-Be honest about our demo: it has a lock file and uses OIDC. But the pipeline has
-Contributor on the whole Azure subscription. In a real project you give it one resource
-group.
-If someone asks: HashiCorp says the signing keys were not stolen.
+Tijd: 14:15 tot 15:00.
+
+De pipeline maakt ons veiliger: een teamgenoot controleert elke wijziging.
+Maar de pipeline heeft ook veel macht.
+Daarom willen aanvallers hem hebben.
+Twee weken geleden gebeurde dit bij het bedrijf dat Terraform maakt.
+
+- Onze demo:
+  Heeft een lock file en gebruikt OIDC.
+  Maar de pipeline heeft Contributor op de hele Azure subscription.
+  In een echt project geef je hem één resource group.
+- Als iemand het vraagt:
+  Volgens HashiCorp zijn de signing keys niet gestolen.
 -->
 
 ---
@@ -367,9 +741,13 @@ Code: [github.com/jjgroenendijk/oose-presentation](https://github.com/jjgroenend
 Sources: [docs/sources.md](https://github.com/jjgroenendijk/oose-presentation/blob/main/docs/sources.md)
 
 <!--
-Time: 12:30 to 15:00.
-Ask first: Why would a team use IaC? Answer in one sentence.
-Good answer: the same result every time, history in Git, review, fast to rebuild.
-Then go back to the learning goals. Ask for a thumbs up or down on each one.
-Then take questions.
+Tijd: 15:00 tot 15:30.
+
+- Vraag eerst:
+  Waarom gebruikt een team IaC? Antwoord in één zin.
+  Goed antwoord: elke keer hetzelfde resultaat, geschiedenis in Git, review, snel opnieuw bouwen.
+- Leerdoelen:
+  Vraag per doel om een duim omhoog of omlaag.
+- Daarna:
+  Vragen uit de zaal.
 -->
