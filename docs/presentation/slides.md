@@ -194,7 +194,8 @@ Say: Plan is like "git diff" for servers. It shows the difference before you do 
 
 # Demo
 
-greendyk.com: a website on Azure, built by Terraform. No clicks in the Azure portal.
+greendyk.com: a tree register on Azure, built by Terraform. No clicks in the Azure portal.
+Three layers: frontend (HTML), controller (Python), database (PostgreSQL).
 
 On the laptop:
 
