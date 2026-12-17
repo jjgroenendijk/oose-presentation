@@ -20,6 +20,17 @@ conversation alone.
   the demo needs. Keep it cheap, fast to create and destroy, and visible in a browser.
 - Use the latest Terraform (Homebrew `hashicorp/tap/terraform`) and the latest Azure CLI
   (Homebrew cask `azure-cli`). Terraform authenticates through `az login`.
+- This repo is public on GitHub (`jjgroenendijk/oose-presentation`), including the course rubric
+  docs. Never commit secrets, state files, or API keys.
+- The demo site is an Azure Static Web App (Free tier) on the apex domain `greendyk.com`, which
+  replaces the old GitHub Pages site. DNS is at mijn.host: API base
+  `https://mijn.host/api/v2/domains/{domain}/dns`, header `API-Key`, key in the env var
+  `MIJNHOST_API_KEY`. Keep the existing `MS=` TXT record when changing DNS.
+- A GitHub Actions pipeline runs Terraform: plan on pull requests (posted as a PR comment),
+  apply and site deploy on `main`. It logs in to Azure with OIDC, through an Entra app with
+  Contributor on the whole subscription (user's choice). State lives in an Azure storage account.
+- Do not use `westeurope` for storage accounts: the subscription is refused there
+  ("not accepting new customers").
 - Write slides as Marp markdown with YAML frontmatter in `presentations/terraform/slides.md`,
   with demo files in `presentations/terraform/demo/`.
 - Target length is about 15 minutes. Put the timing and the speaker text in Marp presenter
