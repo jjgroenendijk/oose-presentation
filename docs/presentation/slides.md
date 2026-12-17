@@ -55,24 +55,22 @@ Met cloud infrastructure bedoelen we bijvoorbeeld de configuratie van AWS, Azure
 
 After this session you can:
 
-1. Explain what Infrastructure as Code (IaC) is.
+1. Explain what Infrastructure as Code (IaC) is, and why teams use it.
 2. Explain the difference between imperative and declarative code.
-3. Read a small Terraform file and say what it creates.
-4. Name the steps `init`, `plan`, `apply` and `destroy`, and read a plan.
-5. Explain what the state file is.
-6. Explain how a pipeline runs Terraform.
+3. Name the Terraform steps `init`, `plan`, `apply` and `destroy`.
+4. Explain what the state file is, and why you store it remotely.
 
 <!--
-0:30 - 1:00.
+Tijd: 0:30 tot 1:00.
 
 De leerdoelen voor jullie voor deze presentatie zijn:
 
-1. Uitleggen wat IaC is
+1. Uitleggen wat IaC is, en waarom teams het gebruiken.
 2. Uitleggen wat het verschil tussen imperatief en declaratief is.
-3. Een terraform bestand lezen
-4. De gebruikelijke terraform stappen benoemen: init, plan, apply, destroy
-5. Uitlegggen wat een state file is
-6. Uitleggen hoe een pipeline Terraform kan uitvoeren.
+3. De gebruikelijke Terraform-stappen benoemen: init, plan, apply, destroy.
+4. Uitleggen wat een state file is, en waarom je hem remote opslaat.
+
+Aan het eind toetst de quiz elk doel met één vraag.
 -->
 
 ---
@@ -159,7 +157,7 @@ resource "azurerm_linux_web_app" "site" {
 ```
 
 <!--
-Tijd: 2:15 tot 3:00.
+Tijd: 2:15 tot 2:45.
 
 Een script met CLI stappen is imperatief. Draai je het 2x, dan wordt alles 2 keer uitgevoerd.
 Zeg: De CLI's az, aws en gcloud zijn imperative. Draai je het script twee keer, dan doet
@@ -198,7 +196,7 @@ terraform {
 ```
 
 <!--
-Tijd: 3:00 tot 3:30.
+Tijd: 2:45 tot 3:15.
 
 Een class schrijf je meestal niet zelf.
 Je haalt hem uit een library.
@@ -242,7 +240,7 @@ The type is the class.
 `site` is the variable name.
 
 <!--
-Tijd: 3:30 tot 4:00.
+Tijd: 3:15 tot 3:45.
 
 Python maakt het object in het geheugen.
 Stopt het programma, dan is het object weg.
@@ -285,7 +283,7 @@ output "url" {
 ```
 
 <!--
-Tijd: 4:00 tot 4:30.
+Tijd: 3:45 tot 4:15.
 
 - Arguments:
   Geef je zelf mee, zoals de naam.
@@ -326,7 +324,7 @@ resource "azurerm_linux_web_app" "site" {
 ```
 
 <!--
-Tijd: 4:30 tot 5:00.
+Tijd: 4:15 tot 4:45.
 
 count = 3 geeft drie web apps: app-oose-0, app-oose-1 en app-oose-2.
 Zet je count op 2, dan verwijdert Terraform er één.
@@ -368,7 +366,7 @@ module "shop" {
 ```
 
 <!--
-Tijd: 5:00 tot 5:30.
+Tijd: 4:45 tot 5:15.
 
 Een module is een map met .tf-bestanden.
 In ./modules/website staan de web app, de database, variable "name" en output "url".
@@ -429,7 +427,7 @@ Same input `size`, same output `host`.
 Switch cloud by changing one line: `source = "./modules/postgres-aws"`.
 
 <!--
-Tijd: 5:30 tot 6:00.
+Tijd: 5:15 tot 5:45.
 
 Dit is het adapter pattern.
 Eén interface: variable "size" erin, output "host" eruit.
@@ -476,7 +474,7 @@ A provider is a plugin for one API.
 Terraform has providers for Azure, AWS, Google Cloud, GitHub, Cloudflare and thousands more.
 
 <!--
-Tijd: 6:00 tot 6:45.
+Tijd: 5:45 tot 6:15.
 
 Elke cloud heeft een eigen IaC-tool.
 Die werkt alleen voor die cloud.
@@ -542,7 +540,7 @@ resource "azurerm_resource_group" "demo" {
 - `name`, `location` and `tags` are the arguments.
 
 <!--
-Tijd: 6:45 tot 7:15.
+Tijd: 6:15 tot 6:45.
 
 Komt uit onze demo: infra/main.tf.
 Op AWS schrijf je aws_s3_bucket of aws_instance.
@@ -565,7 +563,7 @@ In a plan:
 `+` create, `~` update in place, `-` delete, `-/+` delete and create again.
 
 <!--
-Tijd: 7:15 tot 7:45.
+Tijd: 6:45 tot 7:15.
 
 Een plan is als "git diff" voor infrastructure.
 Lees hem altijd voordat je apply draait.
@@ -577,28 +575,26 @@ Lees hem altijd voordat je apply draait.
 
 ---
 
-# The state file
+# State file
 
-<style scoped>section { font-size: 28px; }</style>
+<style scoped>section { font-size: 24px; }</style>
 
-Terraform remembers what it created.
-This memory is the state file.
+Terraform remembers the state with a state file.
 
 On every plan, Terraform compares three things:
 
 | What | Where |
 |------|-------|
-| What you want | Your `.tf` code |
-| What Terraform made before | The state file `terraform.tfstate` |
+| What you want | The `.tf` code |
+| What Terraform made before | State file `terraform.tfstate` |
 | What really exists | The cloud, read through the provider |
 
-Cloud differs from code? That is drift. The plan shows it.
-
+- Configuration drift is when cloud is different from code.
 - Keep the state out of Git. It can contain passwords.
 - Store it remotely and lock it. Then two people cannot apply at once.
 
 <!--
-Tijd: 7:45 tot 8:30.
+Tijd: 7:15 tot 8:00.
 
 Zonder state weet Terraform niet welke resources van hem zijn.
 
@@ -607,65 +603,26 @@ Zonder state weet Terraform niet welke resources van hem zijn.
   Wij gebruiken een Azure storage account.
 - Gedeeld:
   Mijn laptop en de pipeline gebruiken dezelfde state.
--->
 
----
+Waarom remote en niet op je laptop?
 
-# Our tree app as code
+- Samenwerken:
+  Staat de state alleen op jouw laptop, dan weet je teamgenoot niet wat er bestaat.
+  Zijn plan wil dan alles opnieuw aanmaken.
+- Pipeline:
+  Een pipeline draait op een tijdelijke machine.
+  Na de run is die machine weg, en een lokale state ook.
+- Locking:
+  Een remote backend zet een lock tijdens plan en apply.
+  Twee applies tegelijk kunnen de state kapot maken of resources dubbel aanmaken.
+  Azure Storage gebruikt een blob lease, S3 een lock file, Cloud Storage een lock object.
+- Niet kwijtraken:
+  Laptop stuk of gestolen? Dan is de state weg en vergeet Terraform alles wat het maakte.
+  Remote opslag heeft versies en soft delete, dus je zet een oude versie terug.
+- Beveiliging:
+  De state bevat secrets als platte tekst, zoals ons database-wachtwoord.
+  Remote is hij versleuteld en bepaal je met rechten wie hem mag lezen.
 
-<style scoped>section { font-size: 28px; }</style>
-
-The demo app is a register of trees.
-Terraform builds:
-
-- an App Service plan and a Linux web app for the Python controller and frontend
-- an Azure Database for PostgreSQL server
-
-The web app needs the address of the database:
-
-```hcl
-PGHOST = azurerm_postgresql_flexible_server.db.fqdn
-```
-
-This reference makes Terraform create the database first.
-You do not write down the order.
-
-<!--
-Tijd: 8:30 tot 9:00.
-
-Een object dat naar een ander object wijst, ken je uit OOP.
-Terraform maakt van deze verwijzingen een dependency graph.
-Resources die niet van elkaar afhangen, maakt hij tegelijk aan.
--->
-
----
-
-# Demo
-
-Tree app is live on app-oose-greendyk.azurewebsites.net.
-
-On the laptop:
-
-1. Open the website and read the code.
-2. Run `plan`. Change Azure by hand. `plan` sees the drift. `apply` fixes it.
-
-In the pipeline:
-
-3. Change the website in a pull request. The pipeline runs `plan`.
-4. Merge. The pipeline runs `apply` and deploys.
-
-<!--
-Tijd: 9:45 tot 14:15.
-
-Start present/demo.sh, zie present/demo.md.
-
-- Scherm:
-  Terminal met groot lettertype.
-  Azure portal open in een tweede tab.
-- Pipeline draait (stap 9 en 11):
-  Toon de volgende slide en leg hem uit.
-- Demo faalt:
-  Speel de backup-video af.
 -->
 
 ---
@@ -682,7 +639,9 @@ Start present/demo.sh, zie present/demo.md.
 - Next step: policy as code. A tool checks the plan before apply.
 
 <!--
-Toon deze slide terwijl de pipeline draait.
+Tijd: 8:00 tot 8:30.
+
+Dit laat ik straks in de demo zien.
 
 Zelfde plan en apply als op de laptop.
 Nu draait GitHub het, en pas na een review.
@@ -698,7 +657,40 @@ Nu draait GitHub het, en pas na een review.
 
 ---
 
-# The pipeline is a target too
+# Demo: a tree app as code
+
+<style scoped>section { font-size: 28px; }</style>
+
+The tree registry runs on `app-oose-greendyk.azurewebsites.net`.
+Terraform builds:
+- Azure App Service plan
+- Linux web app
+- PostgreSQL server.
+
+Terraform decides the order of deployment.
+
+See the code at:
+`https://github.com/jjgroenendijk/oose-presentation/`
+
+<!--
+Tijd: 8:30 tot 12:30.
+
+Ik draai present/demo.sh zelf, zie present/demo.md.
+Het publiek kijkt alleen mee.
+
+- Volgorde:
+  Terraform ziet dat de web app het adres van de database nodig heeft.
+  Daarom maakt hij eerst de database.
+- Scherm:
+  Terminal met groot lettertype.
+  Azure portal open in een tweede tab.
+- Pipeline draait (stap 9 en 11):
+  Vertel wat de pipeline nu doet: plan bij de pull request, apply na de merge.
+-->
+
+---
+
+# Security notice
 
 <style scoped>section { font-size: 26px; }</style>
 
@@ -712,12 +704,11 @@ December 2026, at HashiCorp itself:
 Lessons:
 
 - A pipeline can read every secret you give it. Give it as few as possible.
-- Commit the lock file `.terraform.lock.hcl`. It pins provider versions and checksums.
 - Review provider upgrades like any other code change.
 - Use OIDC instead of stored passwords.
 
 <!--
-Tijd: 14:15 tot 15:00.
+Tijd: 12:30 tot 13:00.
 
 De pipeline maakt ons veiliger: een teamgenoot controleert elke wijziging.
 Maar de pipeline heeft ook veel macht.
@@ -734,6 +725,32 @@ Twee weken geleden gebeurde dit bij het bedrijf dat Terraform maakt.
 
 ---
 
+# Quiz
+
+<style scoped>section { font-size: 28px; }</style>
+
+1. Name one reason to use IaC instead of clicking in the portal.
+2. Is Terraform imperative or declarative?
+3. Put these steps in order: `apply`, `destroy`, `init`, `plan`.
+4. What does the state file remember?
+   Where do you keep it: on your laptop, in Git, or in cloud storage?
+
+<!--
+Tijd: 13:00 tot 14:00.
+
+Antwoorden:
+
+1. Eén is genoeg: elke keer hetzelfde resultaat, geschiedenis in Git, review, snel opnieuw bouwen.
+2. Declaratief.
+   Je zegt wat je wilt, Terraform bedenkt hoe.
+3. init, plan, apply, destroy.
+4. Wat Terraform eerder heeft gemaakt.
+   In cloud storage: samenwerken, locking, niet kwijtraken.
+   Niet in Git, want de state bevat secrets.
+-->
+
+---
+
 # Questions?
 
 Slides: [jjgroenendijk.github.io/oose-presentation](https://jjgroenendijk.github.io/oose-presentation)
@@ -741,13 +758,7 @@ Code: [github.com/jjgroenendijk/oose-presentation](https://github.com/jjgroenend
 Sources: [docs/sources.md](https://github.com/jjgroenendijk/oose-presentation/blob/main/docs/sources.md)
 
 <!--
-Tijd: 15:00 tot 15:30.
+Tijd: 14:00 tot 15:00.
 
-- Vraag eerst:
-  Waarom gebruikt een team IaC? Antwoord in één zin.
-  Goed antwoord: elke keer hetzelfde resultaat, geschiedenis in Git, review, snel opnieuw bouwen.
-- Leerdoelen:
-  Vraag per doel om een duim omhoog of omlaag.
-- Daarna:
-  Vragen uit de zaal.
+Vragen uit de zaal.
 -->
