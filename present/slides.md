@@ -164,6 +164,7 @@ This is an analogy, not an exact match. Terraform has no inheritance, for exampl
   Azure, AWS, Google Cloud, Docker, GitHub, and thousands more.
 - Since 2023 it uses the Business Source License (BSL). The community made a free,
   open source copy: OpenTofu. Same language, same commands.
+- Not the same as ArgoCD: Terraform builds the infrastructure, ArgoCD deploys apps onto it.
 
 <!--
 Time: 5:45 to 6:30.
@@ -234,6 +235,36 @@ and only after a review. The reviewer reads the plan, like a code review for ser
 
 ---
 
+# Warning: the pipeline is a target
+
+December 2026, at HashiCorp, the company that makes Terraform:
+
+- Attackers took over two of HashiCorp's own bot accounts on GitHub.
+- The bots pushed code that stole pipeline secrets from about 12 repositories,
+  including the Azure provider we use today.
+- HCP Terraform, the hosted version, was offline from 9 to 15 December.
+- HashiCorp found no changed releases. Terraform on your own laptop was not affected.
+
+What we learn:
+
+- A pipeline can read every secret you give it. Give it as little as possible.
+- Commit the lock file `.terraform.lock.hcl`. It fixes the exact provider version and checksum.
+- Do not upgrade providers automatically. Review the upgrade, like any code change.
+- Use OIDC instead of stored passwords: short tokens, only for the `main` branch.
+
+<!--
+Time: 12:00 to 12:45.
+Say: The pipeline makes us safer, because every change is reviewed. But the pipeline itself
+also has power, so attackers want it. This happened two weeks ago, at the company that makes
+Terraform.
+Be honest about our demo: it has a lock file and OIDC, but the pipeline may change the whole
+Azure subscription. In a real project you give it only one resource group.
+If asked: HashiCorp says the signing keys were not stolen and no release was changed.
+Sources: HashiCorp bulletin HCSEC-2026-64, Aikido, SafeDep, Fireship.
+-->
+
+---
+
 # State: Terraform's memory
 
 Terraform compares three things:
@@ -252,29 +283,9 @@ The plan is the difference.
   Our state is in an Azure storage account.
 
 <!--
-Time: 12:00 to 12:45.
+Time: 12:45 to 13:30.
 Say: In the demo, Terraform saw the changed tag. It compared the code, the state, and
 what Azure really had. That is drift detection.
--->
-
----
-
-# Where does Terraform fit?
-
-| Tool | Job |
-|------|-----|
-| Terraform, OpenTofu | Create infrastructure: servers, networks, databases |
-| Pulumi | The same, written in Python, TypeScript, Go, or C# |
-| AWS CloudFormation | The same, only for AWS |
-| Ansible | Configure the software inside existing servers |
-| ArgoCD | Deploy apps to Kubernetes, from Git |
-
-Terraform builds the house. Other tools bring in the furniture.
-
-<!--
-Time: 12:45 to 13:15.
-Say: You maybe saw the ArgoCD session. ArgoCD deploys apps. Terraform creates the
-cluster that ArgoCD runs on. They work together.
 -->
 
 ---
@@ -289,7 +300,7 @@ cluster that ArgoCD runs on. They work together.
 6. In our pipeline, when does `terraform apply` run?
 
 <!--
-Time: 13:15 to 14:30. Hands up, or a Kahoot with the same questions.
+Time: 13:30 to 14:30. Hands up, or a Kahoot with the same questions.
 Each question checks one learning goal: 1 goal 2, 2 and 3 goal 4, 4 goal 3, 5 goal 5,
 6 goal 6.
 Goal 1 is checked in the closing question on the next slide.
@@ -337,5 +348,15 @@ Ask: Did we reach the goals? Quick thumbs up or down.
   https://learn.microsoft.com/en-us/azure/developer/github/connect-from-azure-openid-connect
 - HashiCorp. Automate Terraform with GitHub Actions.
   https://developer.hashicorp.com/terraform/tutorials/automation/github-actions
+- HashiCorp. Dependency lock file.
+  https://developer.hashicorp.com/terraform/language/files/dependency-lock
+- HashiCorp (2026-12-07, updated 2026-12-15). HCSEC-2026-64: Security update regarding
+  HashiCorp CI systems. https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844
+- Aikido. HashiCorp suspends HCP Terraform after finding unauthorized access.
+  https://www.aikido.dev/blog/hcp-terraform-unauthorized-access
+- SafeDep. Two HashiCorp bots pushed secret-stealing code to 12 repositories.
+  https://safedep.io/blog/hashicorp-ci-bot-secret-theft
+- Fireship (2026-12-11). The company that guards your secrets just lost its own...
+  https://www.youtube.com/watch?v=JQ9DVTD6fGw
 
 Questions?
