@@ -16,7 +16,8 @@ conversation alone.
   concepts where possible. Keep the audience out of the slide frontmatter.
 - Never use Java, or a Java tool, in the presentation or the demo.
 - The demo is scripted (`presentations/terraform/demo/demo.sh`) and deploys to Azure with the
-  `azurerm` provider. Keep it cheap, fast to create and destroy, and visible in a browser.
+  `azurerm` provider. The presenter presses Enter before each step, and Enter is the only key
+  the demo needs. Keep it cheap, fast to create and destroy, and visible in a browser.
 - Use the latest Terraform (Homebrew `hashicorp/tap/terraform`) and the latest Azure CLI
   (Homebrew cask `azure-cli`). Terraform authenticates through `az login`.
 - Write slides as Marp markdown with YAML frontmatter in `presentations/terraform/slides.md`,

@@ -3,15 +3,15 @@
 # Each step shows its command and waits for Enter, so the presenter controls the pace.
 #
 # Usage:
-#   ./demo.sh          live mode: pause before each step, Terraform asks "yes" itself
-#   DEMO_AUTO=1 ./demo.sh   rehearsal mode: no pauses, auto-approve, no browser
+#   ./demo.sh               live mode: press Enter before each step
+#   DEMO_AUTO=1 ./demo.sh   rehearsal mode: no pauses, no browser
+# Apply and destroy use -auto-approve, so Enter is the only key the presenter needs.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
 AUTO="${DEMO_AUTO:-0}"
-APPROVE=""
-[[ "$AUTO" == "1" ]] && APPROVE=" -auto-approve"
+APPROVE=" -auto-approve"
 
 RG="rg-oose-terraform-demo"
 BOLD=$'\e[1m'; DIM=$'\e[2m'; GREEN=$'\e[32m'; RESET=$'\e[0m'
