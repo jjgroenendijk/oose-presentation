@@ -31,6 +31,16 @@ open_site() {
   [[ "$AUTO" == "1" ]] || open "$SITE"
 }
 
+# Wait until GitHub lists the pull request checks, then follow them to the end.
+watch_checks() {
+  local _
+  for _ in $(seq 1 60); do
+    [[ -n "$(gh pr checks 2>/dev/null)" ]] && break
+    sleep 3
+  done
+  gh pr checks --watch
+}
+
 # Wait for the newest deploy run on main, which the merge started.
 watch_deploy() {
   local run_id="" _
@@ -86,7 +96,7 @@ step "8. Commit, push, open a pull request." \
   "git commit -qm 'feat(app): change headline' -- ../app/frontend/index.html && git push -q -u origin $BRANCH && gh pr create --fill"
 
 step "9. The pipeline checks the pull request and runs terraform plan." \
-  "sleep 5 && gh pr checks --watch"
+  "watch_checks"
 
 step "10. The plan is posted on the pull request, for review." \
   "gh pr view --comments | tail -n 25"
