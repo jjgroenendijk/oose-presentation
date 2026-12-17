@@ -15,9 +15,10 @@ conversation alone.
   nothing about IaC, the cloud or pipelines. Explain every new idea before you use it, cut
   what they do not need, and link ideas to OOP concepts where possible. Keep the audience out
   of the slide frontmatter.
-- Write the slides and speaker notes in Dutch (`lang: nl`). Use short sentences, common words
-  and the active voice. Keep technical terms in English (resource, provider, state file,
-  plan, apply, pipeline, pull request, merge, class, object, declarative, imperative).
+- Write the slides and speaker notes in English. Use short sentences, common words and the
+  active voice.
+- No quiz in the slides. Check the learning goals with questions on the last slide.
+- Keep the slide frontmatter minimal: `marp`, `paginate`, `lang` and `title` only.
 - Never use Java, or a Java tool, in the presentation or the demo.
 - Repo layout: `present/` holds the slides (`slides.md`), the demo script (`demo.sh`) and its
   runbook (`demo.md`). `infra/` holds all infrastructure code (Terraform, `bootstrap.sh`).

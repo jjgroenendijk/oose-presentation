@@ -1,180 +1,169 @@
 ---
 marp: true
-theme: default
 paginate: true
-lang: nl
-title: Infrastructure as Code met Terraform
-description: Kennisdeling voor OOSE-studenten. Bouw servers met code in plaats van met de hand.
-date: 2026-12-17
-duration: 15 min
-format: presentatie met live demo
-demo: demo.md
-repository: https://github.com/jjgroenendijk/oose-presentation
-site: https://greendyk.com
+lang: en
+title: Infrastructure as Code with Terraform
 ---
 
 # Infrastructure as Code
-## met Terraform
+## with Terraform
 
-Je bouwt servers door code te schrijven.
+You build servers by writing code.
 
 <!--
-Tijd: 0:00 tot 0:30.
-Zeg: Hoi. Jullie schrijven al code voor programma's. Vandaag schrijven we code voor de
-computers waar die programma's op draaien.
+Time: 0:00 to 0:30.
+Say: Hi. You already write code for programs. Today we write code for the computers
+those programs run on.
 -->
 
 ---
 
-# Leerdoelen
+# Learning goals
 
-Na deze sessie kun je:
+After this session you can:
 
-1. Uitleggen wat Infrastructure as Code (IaC) is, en waarom teams het gebruiken.
-2. Het verschil uitleggen tussen imperative en declarative code.
-3. Een klein Terraform-bestand lezen en zeggen wat het maakt.
-4. De stappen `init`, `plan`, `apply` en `destroy` noemen.
-5. Uitleggen wat de state file is.
-6. Uitleggen wat een pipeline met Terraform doet.
-
-Aan het eind doen we een korte quiz.
+1. Explain what Infrastructure as Code (IaC) is, and why teams use it.
+2. Explain the difference between imperative and declarative code.
+3. Read a small Terraform file and say what it creates.
+4. Name the steps `init`, `plan`, `apply` and `destroy`.
+5. Explain what the state file is.
+6. Explain what a pipeline does with Terraform.
 
 <!--
-Tijd: 0:30 tot 1:00.
-Zeg: Onthoud deze zes doelen. De quiz aan het eind heeft voor elk doel een vraag.
+Time: 0:30 to 1:00.
+Say: Keep these six goals in mind. At the end we check them together.
 -->
 
 ---
 
-# Wat is infrastructure?
+# What is infrastructure?
 
-Je app draait niet zomaar. Hij heeft dingen nodig:
+Your app does not run on its own. It needs:
 
-- een server die de code uitvoert
-- een database die de gegevens bewaart
-- een netwerk dat alles verbindt
+- a server that runs the code
+- a database that stores the data
+- a network that connects everything
 
-Dat samen heet infrastructure.
+Together, this is called infrastructure.
 
-Vroeger kocht je die servers zelf. Nu huur je ze in de cloud, bijvoorbeeld bij
-Microsoft Azure. Je betaalt per uur.
+In the past, companies bought these servers. Now you rent them in the cloud, for
+example from Microsoft Azure. You pay by the hour.
 
 <!--
-Tijd: 1:00 tot 1:45.
-Zeg: Jullie project draait nu op je eigen laptop. Maar een gebruiker kan niet op jouw
-laptop. Daarom zet je je app op een server in de cloud. De cloud is gewoon de computer
-van iemand anders, die je huurt.
+Time: 1:00 to 1:45.
+Say: Your project runs on your own laptop now. But users cannot reach your laptop. So
+you put your app on a server in the cloud. The cloud is just someone else's computer
+that you rent.
 -->
 
 ---
 
-# Met de hand bouwen
+# Building it by hand
 
-Je hebt een server, een database en een netwerk nodig. Je klikt 40 keer in de website
-van Azure. Of je volgt een handleiding van 25 stappen en vergeet stap 17.
+You need a server, a database and a network. You click 40 times in the Azure website.
+Or you follow a guide with 25 steps and forget step 17.
 
-Daarna doe je alles opnieuw. Voor de testomgeving, voor productie en voor je nieuwe
-teamgenoot.
+Then you do it all again. For the test environment, for production, and for your new
+teammate.
 
-Dat kost uren. Elke kopie wordt een beetje anders. En na een maand weet niemand meer
-wie wat heeft veranderd.
+This takes hours. Every copy ends up a little different. And after a month, nobody
+remembers who changed what.
 
 <!--
-Tijd: 1:45 tot 2:30.
-Vraag: Wie heeft weleens een lange installatiehandleiding gevolgd die niet werkte?
-Handen omhoog.
-Zeg: Mensen noemen dit "ClickOps". Servers die je met de hand bouwt, groeien uit elkaar.
-We noemen ze "snowflake servers", want elke sneeuwvlok is anders. Bij een sneeuwvlok is
-dat mooi. Bij een server is het een probleem.
+Time: 1:45 to 2:30.
+Ask: Who has followed a long install guide that did not work? Hands up.
+Say: People call this "ClickOps". Servers you build by hand drift apart over time.
+We call them "snowflake servers", because every snowflake is different. For a snowflake
+that is nice. For a server it is a problem.
 -->
 
 ---
 
 # Infrastructure as Code
 
-Je schrijft je infrastructure op in tekstbestanden. Die bestanden behandel je als
-gewone code.
+You write your infrastructure down in text files. You treat those files like normal
+code.
 
-- Je zet ze in Git. Zo zie je de geschiedenis.
-- Een teamgenoot controleert elke wijziging in een pull request.
-- Je voert dezelfde bestanden opnieuw uit en krijgt hetzelfde resultaat.
-- Je bouwt test en productie met dezelfde code.
+- You keep them in Git. So you see the history.
+- A teammate checks every change in a pull request.
+- You run the same files again and get the same result.
+- You build test and production from the same code.
 
 <!--
-Tijd: 2:30 tot 3:00.
-Zeg: Git, pull requests en code reviews kennen jullie al. Bij IaC gebruik je die ook
-voor servers.
+Time: 2:30 to 3:00.
+Say: You already know Git, pull requests and code reviews. With IaC you use them for
+servers too.
 -->
 
 ---
 
-# Imperative of declarative?
+# Imperative or declarative?
 
 <style scoped>section { font-size: 28px; }</style>
 
-Imperative code is een recept. Jij schrijft elke stap op.
+Imperative code is a recipe. You write down every step.
 
 ```sh
 az webapp create --name "app-oose-$RANDOM" \
   --resource-group rg-oose-terraform-demo --plan asp-oose-terraform-demo
-# Twee keer uitvoeren? Dan heb je twee web apps.
+# Run it twice? Now you have two web apps.
 ```
 
-Declarative code is een bestelling in een restaurant. Jij zegt wat je wilt.
+Declarative code is an order in a restaurant. You say what you want.
 
 ```hcl
 resource "azurerm_linux_web_app" "site" {
   name = "app-oose-greendyk"
 }
-# Twee keer uitvoeren? "No changes". Je hebt er nog steeds een.
+# Run it twice? "No changes". You still have one.
 ```
 
 <!--
-Tijd: 3:00 tot 3:45.
-Zeg: Voer je het recept twee keer uit, dan doet het elke stap twee keer. Bestel je
-twee keer hetzelfde, dan zegt de ober: komt eraan.
-Geeft iets bij twee keer uitvoeren hetzelfde resultaat? Dan heet dat idempotent.
+Time: 3:00 to 3:45.
+Say: Run the recipe twice, and it does every step twice. Order the same dish twice, and
+the waiter says: it is already coming.
+When running something twice gives the same result, we call it idempotent.
 Terraform is declarative.
 -->
 
 ---
 
-# Net als OOP
+# Just like OOP
 
 | OOP | Terraform |
 |-----|-----------|
-| Class | Resource type, zoals `azurerm_linux_web_app` |
-| Object | Resource block, zoals `site` |
-| Fields | Arguments, zoals `name` en `location` |
-| Drie keer `new` | `count = 3` |
+| Class | Resource type, such as `azurerm_linux_web_app` |
+| Object | Resource block, such as `site` |
+| Fields | Arguments, such as `name` and `location` |
+| `new` three times | `count = 3` |
 
-Een Terraform-bestand is een lijst met objects die moeten bestaan.
+A Terraform file is a list of objects that should exist.
 
 <!--
-Tijd: 3:45 tot 4:15.
-Zeg: De provider geeft je de classes. Jij schrijft de objects. Terraform maakt ze
-echt aan in Azure.
-De vergelijking klopt niet helemaal. Terraform kent bijvoorbeeld geen inheritance.
+Time: 3:45 to 4:15.
+Say: The provider gives you the classes. You write the objects. Terraform creates them
+for real in Azure.
+The comparison is not perfect. Terraform has no inheritance, for example.
 -->
 
 ---
 
-# Wat is Terraform?
+# What is Terraform?
 
-- Een tool van het bedrijf HashiCorp, uit 2014.
-- Je schrijft het in HCL, de HashiCorp Configuration Language.
-- Een provider is een plugin. Die vertaalt jouw code naar opdrachten voor Azure,
-  AWS, GitHub of een van duizenden andere systemen.
+- A tool from the company HashiCorp, from 2014.
+- You write it in HCL, the HashiCorp Configuration Language.
+- A provider is a plugin. It turns your code into instructions for Azure, AWS, GitHub
+  or one of thousands of other systems.
 
 <!--
-Tijd: 4:15 tot 4:45.
-Als iemand het vraagt: sinds 2023 is Terraform geen open source meer. De community
-maakte een open source kopie: OpenTofu. Die werkt hetzelfde.
+Time: 4:15 to 4:45.
+If someone asks: since 2023 Terraform is no longer open source. The community made an
+open source copy, OpenTofu. It works the same way.
 -->
 
 ---
 
-# Een Terraform-bestand lezen
+# Reading a Terraform file
 
 ```hcl
 resource "azurerm_resource_group" "demo" {
@@ -188,202 +177,171 @@ resource "azurerm_resource_group" "demo" {
 }
 ```
 
-- `azurerm_resource_group` is het resource type. Een resource group is een map in
-  Azure.
-- `demo` is de naam van dit object in je code.
-- De rest zijn de fields: de naam in Azure, het datacenter en twee labels.
+- `azurerm_resource_group` is the resource type. A resource group is a folder in Azure.
+- `demo` is the name of this object in your code.
+- The rest are the fields: the name in Azure, the data center and two labels.
 
 <!--
-Tijd: 4:45 tot 5:30.
-Zeg: Dit komt uit onze demo, uit infra/main.tf. Lees het samen hardop.
-Let op de tag managed_by. Die veranderen we straks in de demo met de hand.
+Time: 4:45 to 5:30.
+Say: This comes from our demo, from infra/main.tf. Read it out loud together.
+Note the managed_by tag. We change it by hand later in the demo.
 -->
 
 ---
 
-# De workflow
+# The workflow
 
-1. Je beschrijft wat je wilt in `.tf`-bestanden.
-2. `terraform init` downloadt de providers.
-3. `terraform plan` laat zien wat er gaat veranderen. Het verandert zelf niets.
-4. `terraform apply` voert de wijzigingen uit.
-5. `terraform destroy` ruimt alles op.
+1. You describe what you want in `.tf` files.
+2. `terraform init` downloads the providers.
+3. `terraform plan` shows what will change. It changes nothing itself.
+4. `terraform apply` makes the changes.
+5. `terraform destroy` removes everything.
 
-Lees het plan altijd voordat je apply doet.
+Always read the plan before you apply.
 
 <!--
-Tijd: 5:30 tot 6:00.
-Zeg: Een plan is als "git diff" voor servers. Je ziet het verschil voordat er iets
-gebeurt.
+Time: 5:30 to 6:00.
+Say: A plan is like "git diff" for servers. You see the difference before anything
+happens.
 -->
 
 ---
 
-# De state file
+# The state file
 
 <style scoped>section { font-size: 28px; }</style>
 
-Terraform onthoudt wat het heeft gemaakt. Dat geheugen heet de state file.
+Terraform remembers what it created. This memory is the state file.
 
-Bij elk plan vergelijkt Terraform drie dingen:
+On every plan, Terraform compares three things:
 
-| Wat | Waar |
-|-----|------|
-| Wat jij wilt | Je `.tf`-code |
-| Wat Terraform eerder maakte | De state file `terraform.tfstate` |
-| Wat echt bestaat | Azure zelf |
+| What | Where |
+|------|-------|
+| What you want | Your `.tf` code |
+| What Terraform made before | The state file `terraform.tfstate` |
+| What really exists | Azure itself |
 
-Wijkt Azure af van je code? Dat heet drift. Het plan laat het zien.
+Does Azure differ from your code? That is called drift. The plan shows it.
 
-- Pas de state file nooit met de hand aan.
-- Zet hem niet in Git. Er kunnen wachtwoorden in staan.
+- Never edit the state file by hand.
+- Keep it out of Git. It can contain passwords.
 
 <!--
-Tijd: 6:00 tot 6:45.
-Zeg: Zonder state weet Terraform niet welke servers van hem zijn. Wij bewaren de state
-in Azure storage. Zo gebruiken mijn laptop en de pipeline dezelfde state.
+Time: 6:00 to 6:45.
+Say: Without the state, Terraform does not know which servers belong to it. We keep the
+state in Azure storage. So my laptop and the pipeline use the same state.
 -->
 
 ---
 
-# Onze boomapp als code
+# Our tree app as code
 
 <style scoped>section { font-size: 28px; }</style>
 
-De demo-app is een register van bomen. Hij heeft twee resources nodig:
+The demo app is a register of trees. It needs two resources:
 
-- een web app voor de frontend en de controller (Python)
-- een PostgreSQL database
+- a web app for the frontend and the controller (Python)
+- a PostgreSQL database
 
-De web app moet het adres van de database weten:
+The web app needs the address of the database:
 
 ```hcl
 PGHOST = azurerm_postgresql_flexible_server.db.fqdn
 ```
 
-Door deze verwijzing maakt Terraform eerst de database. De volgorde hoef jij niet op
-te schrijven.
+Because of this reference, Terraform creates the database first. You do not write down
+the order.
 
 <!--
-Tijd: 6:45 tot 7:15.
-Zeg: Een object dat naar een ander object wijst, kennen jullie uit OOP. Terraform volgt
-die verwijzingen en kiest zelf de goede volgorde.
+Time: 6:45 to 7:15.
+Say: An object that points to another object: you know this from OOP. Terraform follows
+these references and picks the right order itself.
 -->
 
 ---
 
 # Demo
 
-De boomapp staat live op greendyk.com.
+The tree app is live on greendyk.com.
 
-Op de laptop:
+On the laptop:
 
-1. We openen de website en lezen de code.
-2. We draaien `plan`. Iemand verandert Azure met de hand. `plan` ziet de drift en
-   `apply` herstelt hem.
+1. We open the website and read the code.
+2. We run `plan`. Someone changes Azure by hand. `plan` sees the drift, and `apply`
+   fixes it.
 
-In de pipeline:
+In the pipeline:
 
-3. We veranderen de website in een pull request. De pipeline draait `plan`.
-4. We doen een merge. De pipeline draait `apply`.
+3. We change the website in a pull request. The pipeline runs `plan`.
+4. We merge. The pipeline runs `apply`.
 
 <!--
-Tijd: 7:15 tot 11:45. Start present/demo.sh, zie present/demo.md.
-Wissel naar de terminal met een groot lettertype. Houd de Azure portal open in een
-tweede tab.
-Terwijl de pipeline draait (stap 9 en 11), toon je de volgende dia en leg je hem uit.
-Als de demo faalt, speel je de backup-video af.
+Time: 7:15 to 11:45. Run present/demo.sh, see present/demo.md.
+Switch to the terminal with a large font. Keep the Azure portal open in a second tab.
+While the pipeline runs (steps 9 and 11), show the next slide and explain it.
+If the demo fails, play the backup video.
 -->
 
 ---
 
-# Terraform in een pipeline
+# Terraform in a pipeline
 
-Een pipeline is een script dat GitHub voor je uitvoert, na elke push.
+A pipeline is a script that GitHub runs for you after every push.
 
-| Wanneer | Wat de pipeline doet |
-|---------|----------------------|
-| Pull request | Draait `terraform plan` en zet het resultaat als comment op de pull request. |
-| Merge naar `main` | Draait `terraform apply` en zet de website online. |
+| When | What the pipeline does |
+|------|------------------------|
+| Pull request | Runs `terraform plan` and posts the result as a comment. |
+| Merge to `main` | Runs `terraform apply` and puts the website online. |
 
-- Niemand draait `apply` vanaf een laptop.
-- Een teamgenoot leest het plan voordat er iets verandert.
+- Nobody runs `apply` from a laptop.
+- A teammate reads the plan before anything changes.
 
 <!--
-Toon deze dia terwijl de pipeline draait.
-Zeg: Dit is hetzelfde plan en dezelfde apply als op de laptop. Nu voert GitHub het uit, en pas
-na een review. De reviewer leest het plan, net als bij een code review.
-De pipeline logt in bij Azure zonder opgeslagen wachtwoord. GitHub geeft hem een token
-dat maar kort geldig is. Dat heet OIDC.
+Show this slide while the pipeline runs.
+Say: This is the same plan and apply as on the laptop. Now GitHub runs it, and only
+after a review. The reviewer reads the plan, just like in a code review.
+The pipeline logs in to Azure without a stored password. GitHub gives it a token that
+is only valid for a short time. This is called OIDC.
 -->
 
 ---
 
-# De pipeline is ook een doelwit
+# The pipeline is a target too
 
-In december 2026 gebeurde dit bij HashiCorp zelf:
+In December 2026 this happened at HashiCorp itself:
 
-- Aanvallers namen twee bot-accounts van HashiCorp op GitHub over.
-- Ze stalen secrets uit de pipelines van ongeveer 12 repositories.
-- De online versie van Terraform lag zes dagen plat.
+- Attackers took over two HashiCorp bot accounts on GitHub.
+- They stole secrets from the pipelines of about 12 repositories.
+- The online version of Terraform was down for six days.
 
-Wat leer je hiervan?
+What do you learn from this?
 
-- Een pipeline kan elk secret lezen dat je hem geeft. Geef hem zo weinig mogelijk.
-- Commit de lock file `.terraform.lock.hcl`. Die legt de versies van je providers vast.
+- A pipeline can read every secret you give it. Give it as few as possible.
+- Commit the lock file `.terraform.lock.hcl`. It fixes the versions of your providers.
 
 <!--
-Tijd: 11:45 tot 12:30.
-Zeg: De pipeline maakt ons veiliger, want een teamgenoot controleert elke wijziging.
-Maar de pipeline heeft ook veel macht. Daarom willen aanvallers hem hebben. Dit gebeurde
-twee weken geleden, bij het bedrijf dat Terraform maakt.
-Wees eerlijk over onze demo: hij heeft een lock file en gebruikt OIDC. Maar de pipeline
-mag het hele Azure-abonnement aanpassen. In een echt project geef je hem minder rechten.
-Als iemand het vraagt: HashiCorp zegt dat er geen release is aangepast. Terraform op je
-eigen laptop was veilig. HCP Terraform lag plat van 9 tot 15 december.
+Time: 11:45 to 12:30.
+Say: The pipeline makes us safer, because a teammate checks every change. But the
+pipeline also has a lot of power. That is why attackers want it. This happened two weeks
+ago, at the company that makes Terraform.
+Be honest about our demo: it has a lock file and uses OIDC. But the pipeline may change
+the whole Azure subscription. In a real project you give it fewer rights.
+If someone asks: HashiCorp says no release was changed. Terraform on your own laptop was
+safe. HCP Terraform was down from 9 to 15 December.
 -->
 
 ---
 
-# Quiz
+# Questions?
 
-1. Je schrijft "ik wil 3 servers". Is dat imperative of declarative?
-2. Zet in de goede volgorde: `apply`, `init`, `plan`.
-3. Welk command laat wijzigingen zien, maar verandert niets?
-4. Is `azurerm_linux_web_app` een class of een object?
-5. Wat bewaart de state file?
-6. Wanneer draait onze pipeline `terraform apply`?
-
-<!--
-Tijd: 12:30 tot 14:00. Handen omhoog, of een Kahoot met dezelfde vragen.
-Elke vraag toetst een leerdoel: 1 doel 2, 2 en 3 doel 4, 4 doel 3, 5 doel 5, 6 doel 6.
-De laatste vraag op de volgende dia toetst doel 1.
--->
-
----
-
-# Antwoorden
-
-1. Declarative. Je zegt wat je wilt, niet hoe.
-2. `init`, `plan`, `apply`.
-3. `terraform plan`.
-4. Een class. Het resource block `site` is het object.
-5. Wat Terraform eerder heeft gemaakt. Het is het geheugen van Terraform.
-6. Alleen na een merge naar `main`. Een pull request krijgt alleen een plan.
-
-Nog een vraag: waarom gebruikt een team IaC? Antwoord in één zin.
-
-<!--
-Tijd: 14:00 tot 14:45.
-Goed antwoord: elke keer hetzelfde resultaat, geschiedenis in Git, review, snel opnieuw
-bouwen.
-Vraag: Hebben we de doelen gehaald? Duim omhoog of omlaag.
--->
-
----
-
-# Vragen?
-
-Dia's: [jjgroenendijk.github.io/oose-presentation](https://jjgroenendijk.github.io/oose-presentation)
+Slides: [jjgroenendijk.github.io/oose-presentation](https://jjgroenendijk.github.io/oose-presentation)
 Code: [github.com/jjgroenendijk/oose-presentation](https://github.com/jjgroenendijk/oose-presentation)
-Bronnen: [docs/sources.md](https://github.com/jjgroenendijk/oose-presentation/blob/main/docs/sources.md)
+Sources: [docs/sources.md](https://github.com/jjgroenendijk/oose-presentation/blob/main/docs/sources.md)
+
+<!--
+Time: 12:30 to 15:00.
+Ask first: Why would a team use IaC? Answer in one sentence.
+Good answer: the same result every time, history in Git, review, fast to rebuild.
+Then go back to the learning goals. Ask for a thumbs up or down on each one.
+Then take questions.
+-->
