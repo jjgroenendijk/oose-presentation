@@ -311,15 +311,15 @@ Lessons for your own pipeline:
 - A pipeline can read every secret you give it, so give it as few as possible.
 - Commit the lock file `.terraform.lock.hcl`. It pins exact provider versions and checksums.
 - Do not upgrade providers automatically. Review an upgrade like any other code change.
-- Log in with OIDC instead of stored passwords. The tokens are short-lived and only
-  issued for `main`.
+- Log in with OIDC, so there is no stored password to steal.
 
 <!--
 Time: 11:45 to 12:30.
 Say: Because every change is reviewed, the pipeline makes us safer. But the pipeline
 itself has a lot of power, and that makes it interesting for attackers. This happened two
 weeks ago, at the company that makes Terraform.
-Be honest about our demo: it has a lock file and uses OIDC, but the pipeline may change
+Be honest about our demo: it has a lock file and uses OIDC with short-lived tokens
+that GitHub only issues for main, but the pipeline may change
 the whole Azure subscription. In a real project you would limit it to one resource group.
 If asked: HashiCorp says the signing keys were not stolen and no release was changed.
 -->
