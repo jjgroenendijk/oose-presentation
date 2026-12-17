@@ -16,12 +16,12 @@ site: https://greendyk.com
 # Infrastructure as Code
 ## with Terraform
 
-Build servers with code, not with clicks.
+How to set up servers by writing code.
 
 <!--
 Time: 0:00 to 0:30.
-Say: Hi. Today you learn how to build servers with code. You already write code for
-programs. Today you write code for the computers that run your programs.
+Say: Hi. You already write code for programs. Today we write code for the computers
+those programs run on.
 -->
 
 ---
@@ -33,15 +33,15 @@ After this session you can:
 1. Explain what Infrastructure as Code (IaC) is, and why teams use it.
 2. Explain the difference between declarative and imperative code.
 3. Read a small Terraform file and say what it creates.
-4. Name the Terraform steps: `init`, `plan`, `apply`, `destroy`.
+4. Name the Terraform steps `init`, `plan`, `apply` and `destroy`.
 5. Explain what the state file is.
 6. Explain how a pipeline runs Terraform for a pull request and for `main`.
 
-At the end there is a short quiz. Then we check these goals together.
+There is a short quiz at the end, and then we check these goals together.
 
 <!--
 Time: 0:30 to 1:00.
-Say: Remember these five goals. The quiz at the end asks one question for each goal.
+Say: Keep these six goals in mind. The quiz at the end has a question for each of them.
 -->
 
 ---
@@ -50,50 +50,47 @@ Say: Remember these five goals. The quiz at the end asks one question for each g
 
 | Word | Meaning |
 |------|---------|
-| Infrastructure | The things your software runs on: servers, networks, databases. |
+| Infrastructure | What your software runs on, such as servers, networks and databases. |
 | Provision | To create and set up infrastructure. |
-| Declarative | You say what you want. The tool finds out how. |
-| Imperative | You say every step. |
+| Declarative | You say what you want, and the tool works out how. |
+| Imperative | You write down every step yourself. |
 | State | Terraform's memory of what it created. |
-| Drift | The real world is different from your code. |
+| Drift | The real world no longer matches your code. |
 
 <!--
 Time: 1:00 to 1:30.
-Say: Do not worry if these words are new. We will see each one again with an example.
+Say: Do not worry if these words are new. Each one comes back later with an example.
 -->
 
 ---
 
-# The problem: building by hand
+# Building it by hand
 
-You need a web server, a database, and a network. So you:
+You need a web server, a database and a network. So you click 40 times in a cloud
+website, or you follow a README with 25 steps and forget step 17.
 
-- Click 40 times in a cloud website.
-- Follow a long README with 25 steps.
-- Forget step 17.
+Then you do it again for test, for production, and for the new teammate.
 
-Now do it again for test, for production, and for your new teammate.
-
-- Slow
-- Mistakes, every time a little different
-- Nobody knows who changed what, or why
+It takes hours, and every copy ends up a little different. A month later, nobody
+remembers who changed what, or why.
 
 <!--
 Time: 1:30 to 2:15.
-Ask: Who has ever followed a long install guide and it did not work? Hands up.
-Say: People call this "ClickOps". Servers built by hand all become a little different.
-We call them "snowflake servers": every snowflake is unique, and that is bad here.
+Ask: Who has followed a long install guide that did not work? Hands up.
+Say: People call this "ClickOps". Servers built by hand drift apart over time.
+They are called "snowflake servers", because no two are the same. For a snowflake that
+is nice. For a server it is a problem.
 -->
 
 ---
 
-# The idea: Infrastructure as Code
+# Infrastructure as Code
 
-Describe your infrastructure in text files. Then treat those files like source code.
+Write your infrastructure down in text files, and treat those files like source code.
 
-- Store them in Git: you see history, who changed what, and why.
-- Review them in a pull request.
-- Run them again: same input, same result.
+- Keep them in Git, so you can see the history.
+- Review changes in a pull request.
+- Run the same files again and get the same result.
 - Build test and production from the same code.
 
 > Infrastructure as Code is an approach to infrastructure automation based on
@@ -101,8 +98,7 @@ Describe your infrastructure in text files. Then treat those files like source c
 
 <!--
 Time: 2:15 to 3:00.
-Say: You already know these tools: Git, pull requests, code review.
-IaC uses the same tools for servers.
+Say: You already use Git, pull requests and code review. IaC uses them for servers too.
 -->
 
 ---
@@ -111,7 +107,7 @@ IaC uses the same tools for servers.
 
 <style scoped>section { font-size: 28px; }</style>
 
-Imperative: a recipe. You write every step.
+Imperative code is like a recipe. You write every step.
 
 ```sh
 az webapp create --name "app-oose-$RANDOM" \
@@ -119,7 +115,7 @@ az webapp create --name "app-oose-$RANDOM" \
 # Run it twice: now you have two web apps.
 ```
 
-Declarative: an order in a restaurant. You say what you want.
+Declarative code is like ordering in a restaurant. You say what you want.
 
 ```hcl
 resource "azurerm_linux_web_app" "site" {
@@ -131,87 +127,93 @@ resource "azurerm_linux_web_app" "site" {
 
 <!--
 Time: 3:00 to 3:45.
-Say: The recipe does the steps again when you run it twice. The order does not.
-Running something twice with the same result is called idempotent.
+Say: Run the recipe twice and it does every step twice. Place the same order twice and
+the waiter tells you it is already coming.
+When running something twice gives the same result, we call it idempotent.
 Terraform is declarative.
 -->
 
 ---
 
-# You already know this: OOP
+# Compared with OOP
 
 | OOP | Terraform |
 |-----|-----------|
 | Class | Resource type, for example `azurerm_linux_web_app` |
 | Object | A resource block, for example `site` |
-| Fields | Arguments: `name`, `location`, `https_only` |
+| Fields | Arguments such as `name`, `location` and `https_only` |
 | `new` three times | `count = 3` |
 | Class with constructor and getters | Module with input variables and outputs |
 
-A Terraform file is a list of objects you want to exist.
+You can read a Terraform file as a list of objects that should exist.
 
 <!--
 Time: 3:45 to 4:30.
-Say: The provider gives you the classes. You write the objects. Terraform creates them.
-A module packs several resources into one reusable block, like a class hides its fields.
-You give it inputs, it gives back outputs. Teams share modules in a registry.
-This is an analogy, not an exact match. Terraform has no inheritance, for example.
+Say: The provider gives you the classes. You write the objects, and Terraform creates them.
+A module groups several resources into one reusable block, the way a class hides its
+fields. You pass in inputs and get outputs back. Teams share modules in a registry.
+The comparison is not perfect. Terraform has no inheritance, for example.
 -->
 
 ---
 
 # What is Terraform?
 
-- A tool by HashiCorp, first released in 2014.
-- You write HCL: HashiCorp Configuration Language.
-- Providers connect Terraform to other systems: Azure, AWS, Google Cloud, Docker, GitHub, and thousands more.
-- Since 2023 it uses the Business Source License (BSL). The community made a free, open source copy: OpenTofu. Same language, same commands.
-- Not the same as ArgoCD: Terraform builds the infrastructure, ArgoCD deploys apps onto it.
+- HashiCorp released it in 2014.
+- You write it in HCL, the HashiCorp Configuration Language.
+- Providers are plugins that connect Terraform to Azure, AWS, Google Cloud, Docker,
+  GitHub and thousands of other systems.
+- Since 2023 it uses the Business Source License (BSL). The community forked it as
+  OpenTofu, which has the same language and commands and is open source.
+- It is different from ArgoCD. Terraform builds the infrastructure, and ArgoCD deploys
+  apps onto it.
 
 <!--
 Time: 4:30 to 5:00.
-Say: A provider is a plugin. It translates your code into calls to an API.
-If someone asks: Terraform is not open source anymore since version 1.6.
-OpenTofu is the open source fork, run by the Linux Foundation.
+Say: A provider turns your code into calls to an API.
+If someone asks: Terraform stopped being open source with version 1.6.
+OpenTofu is the open source fork, and the Linux Foundation runs it.
 -->
 
 ---
 
 # Day 0, day 1, day 2
 
-Infrastructure is almost never "one and done". It lives as long as the app.
+You do not build infrastructure once and walk away. It needs care for as long as the
+app runs.
 
 | Day | What happens | In our demo |
 |-----|--------------|-------------|
-| Day 0 | The foundation: accounts, logins, state storage | `infra/bootstrap/` |
+| Day 0 | Accounts, logins and state storage | `infra/bootstrap/` |
 | Day 1 | The first deploy | first `terraform apply` of `infra/` |
-| Day 2 and later | Change, resize, patch, scale. Most of the work. | a pull request |
-| Last day | Remove it | `terraform destroy` |
+| Day 2 and later | Changes, resizing, patches, scaling | a pull request |
+| Last day | Removing it | `terraform destroy` |
 
 <!--
 Time: 5:00 to 5:45.
-Say: Building something once is easy. The hard part is day 2: years of small changes.
-That is where code, review and plan help most. Example: the database is too small.
-Change "small" to "medium" in the code, read the plan, apply. No clicking.
-Source: HashiCorp, Introduction to Terraform (2025).
+Say: Building something once is easy. Most of the work comes after, on day 2, with years
+of small changes. Code, review and plan help most there.
+Example: the database is too small. You change "small" to "medium" in the code, read the
+plan and apply. No clicking.
 -->
 
 ---
 
 # The workflow
 
-1. Write: describe what you want in `.tf` files.
-2. `terraform init`: download the providers.
-3. `terraform plan`: show what will change. Changes nothing.
-4. `terraform apply`: make the changes.
-5. `terraform destroy`: remove everything.
+1. Describe what you want in `.tf` files.
+2. `terraform init` downloads the providers.
+3. `terraform plan` shows what will change, without changing anything.
+4. `terraform apply` makes the changes.
+5. `terraform destroy` removes everything.
 
-Plan = your code + the state. It lists what to create, change and delete, in the right order.
-Plan is the safety check. Always read it before you apply.
+The plan compares your code with the state. It lists what will be created, changed or
+deleted, in the right order. Read it before every apply.
 
 <!--
 Time: 5:45 to 6:15.
-Say: Plan is like "git diff" for servers. It shows the difference before you do anything.
+Say: A plan works like "git diff" for servers. You see the difference before anything
+happens.
 -->
 
 ---
@@ -226,39 +228,42 @@ Say: Plan is like "git diff" for servers. It shows the difference before you do 
 | Controller | `app/controller/` | `azurerm_linux_web_app` |
 | Database | `app/database/` | `azurerm_postgresql_flexible_server` |
 
-The web app needs the database address:
+The web app needs the address of the database:
 
 ```hcl
 PGHOST = azurerm_postgresql_flexible_server.db.fqdn
 ```
 
-Terraform sees this reference, so it creates the database first. You never write the order.
+Because of this reference, Terraform creates the database first. You never write down
+the order yourself.
 
 <!--
 Time: 6:15 to 7:00.
-Say: Objects that point to other objects: you know this from OOP. Terraform draws a graph
-of these references, and walks it in the right order.
+Say: Objects that point to other objects are familiar from OOP. Terraform builds a graph
+from these references and works through it in the right order.
 -->
 
 ---
 
 # Demo
 
-A tree register on greendyk.com: frontend (HTML), controller (Python), database (PostgreSQL).
+A tree register on greendyk.com, with a frontend in HTML, a controller in Python and a
+PostgreSQL database.
 
 On the laptop:
 
-1. Open the website, read the code.
-2. `plan`. Change something by hand. `plan` again, and fix it.
+1. Open the website and read the code.
+2. Run `plan`, change something by hand, run `plan` again and fix it.
 
 In the pipeline:
 
-3. Change the website in a pull request: the pipeline plans.
-4. Merge: the pipeline applies and deploys.
+3. Change the website in a pull request, and the pipeline plans.
+4. Merge it, and the pipeline applies and deploys.
 
 <!--
 Time: 7:00 to 11:45. Run present/demo.sh, see present/demo.md.
-Switch to the terminal. Large font. Open the Azure portal in a second tab to show the result.
+Switch to the terminal with a large font. Keep the Azure portal open in a second tab to
+show the result.
 While the pipeline runs (steps 9 and 11), switch to the next slide and explain it.
 If the demo fails, play the backup video.
 -->
@@ -269,56 +274,59 @@ If the demo fails, play the backup video.
 
 | Event | What the pipeline does |
 |-------|------------------------|
-| Pull request | `terraform plan`, posted as a comment. Changes nothing. |
-| Merge to `main` | `terraform apply`, then upload the website. |
+| Pull request | Runs `terraform plan` and posts it as a comment. Changes nothing. |
+| Merge to `main` | Runs `terraform apply`, then uploads the website. |
 
-- Nobody applies from a laptop. Every change is reviewed first.
-- The pipeline logs in to Azure with OIDC: a short token from GitHub, no stored passwords.
-- The state lives in Azure storage. The laptop and the pipeline share the same memory.
-- Next step, policy as code: a robot checks the plan before apply. Example rule: "no database open to the whole internet".
+- Nobody applies from a laptop, and every change gets a review first.
+- The pipeline logs in to Azure with OIDC. GitHub gives it a short-lived token, so no
+  password is stored anywhere.
+- The state is kept in Azure storage, so the laptop and the pipeline see the same state.
+- A possible next step is policy as code, where a tool checks the plan before apply.
+  A rule could be "no database open to the whole internet".
 
 <!--
 Show this slide while the pipeline runs.
-Say: This is the same plan and apply as on the laptop. The difference: a robot runs it,
-and only after a review. The reviewer reads the plan, like a code review for servers.
-Policy as code: tools like Open Policy Agent or HashiCorp Sentinel read the plan and stop it
-when it breaks a rule. Our demo does not use this, to keep it small.
+Say: This is the same plan and apply we ran on the laptop. Now a robot runs it, and only
+after a review. The reviewer reads the plan, much like a code review.
+Tools such as Open Policy Agent or HashiCorp Sentinel read the plan and stop it when it
+breaks a rule. The demo leaves this out to stay small.
 -->
 
 ---
 
-# Warning: the pipeline is a target
+# The pipeline is a target too
 
 <style scoped>section { font-size: 26px; }</style>
 
-December 2026, at HashiCorp, the company that makes Terraform:
+In December 2026 this happened at HashiCorp itself:
 
-- Attackers took over two of HashiCorp's own GitHub bot accounts.
-- The bots stole pipeline secrets from about 12 repositories, including the Azure provider.
+- Attackers took over two of HashiCorp's GitHub bot accounts.
+- Through those bots they stole pipeline secrets from about 12 repositories, including
+  the Azure provider.
 - HCP Terraform, the hosted version, was offline from 9 to 15 December.
-- No release was changed. Terraform on your own laptop was not affected.
+- No release was changed, and Terraform on your own laptop was not affected.
 
-What we learn:
+Lessons for your own pipeline:
 
-- A pipeline can read every secret you give it. Give it as little as possible.
-- Commit the lock file `.terraform.lock.hcl`: exact provider versions and checksums.
-- Do not upgrade providers automatically. Review upgrades like any code change.
-- Use OIDC instead of stored passwords: short tokens, only for `main`.
+- A pipeline can read every secret you give it, so give it as few as possible.
+- Commit the lock file `.terraform.lock.hcl`. It pins exact provider versions and checksums.
+- Do not upgrade providers automatically. Review an upgrade like any other code change.
+- Log in with OIDC instead of stored passwords. The tokens are short-lived and only
+  issued for `main`.
 
 <!--
 Time: 11:45 to 12:30.
-Say: The pipeline makes us safer, because every change is reviewed. But the pipeline itself
-also has power, so attackers want it. This happened two weeks ago, at the company that makes
-Terraform.
-Be honest about our demo: it has a lock file and OIDC, but the pipeline may change the whole
-Azure subscription. In a real project you give it only one resource group.
+Say: Because every change is reviewed, the pipeline makes us safer. But the pipeline
+itself has a lot of power, and that makes it interesting for attackers. This happened two
+weeks ago, at the company that makes Terraform.
+Be honest about our demo: it has a lock file and uses OIDC, but the pipeline may change
+the whole Azure subscription. In a real project you would limit it to one resource group.
 If asked: HashiCorp says the signing keys were not stolen and no release was changed.
-Sources: HashiCorp bulletin HCSEC-2026-64, Aikido, SafeDep, Fireship.
 -->
 
 ---
 
-# State: Terraform's memory
+# The state file
 
 <style scoped>section { font-size: 26px; }</style>
 
@@ -328,18 +336,19 @@ Terraform compares three things:
 |------|-------|
 | What you want | Your `.tf` code |
 | What Terraform made before | The state file `terraform.tfstate` |
-| What really exists | The real world, found with the provider |
+| What really exists | The real world, read through the provider |
 
-The plan is the difference.
+The plan shows where they differ.
 
-- Do not edit the state file by hand.
-- Do not put it in Git. It can contain passwords.
-- Store it remotely and lock it, so two people cannot apply at once. Ours is in Azure storage.
+- Never edit the state file by hand.
+- Keep it out of Git, because it can contain passwords.
+- Store it remotely and lock it, so two people cannot apply at the same time. Ours is in
+  Azure storage.
 
 <!--
 Time: 12:30 to 13:15.
-Say: In the demo, Terraform saw the changed tag. It compared the code, the state, and
-what Azure really had. That is drift detection.
+Say: In the demo, Terraform noticed the tag we changed by hand. It compared the code, the
+state and what Azure really had. This is called drift detection.
 -->
 
 ---
@@ -347,9 +356,9 @@ what Azure really had. That is drift detection.
 # Quiz
 
 1. You write "I want 3 servers". Is that declarative or imperative?
-2. Put in order: `apply`, `init`, `plan`.
-3. Which command shows changes, but changes nothing?
-4. In OOP terms, what is `azurerm_linux_web_app`: a class or an object?
+2. Put these in order: `apply`, `init`, `plan`.
+3. Which command shows changes but changes nothing?
+4. In OOP terms, is `azurerm_linux_web_app` a class or an object?
 5. You delete the state file and run `apply`. What happens?
 6. In our pipeline, when does `terraform apply` run?
 
@@ -357,31 +366,32 @@ what Azure really had. That is drift detection.
 Time: 13:15 to 14:30. Hands up, or a Kahoot with the same questions.
 Each question checks one learning goal: 1 goal 2, 2 and 3 goal 4, 4 goal 3, 5 goal 5,
 6 goal 6.
-Goal 1 is checked in the closing question on the next slide.
+The closing question on the next slide checks goal 1.
 -->
 
 ---
 
 # Answers
 
-1. Declarative. You say what, not how.
+1. Declarative. You say what you want, not how to get it.
 2. `init`, `plan`, `apply`.
 3. `terraform plan`.
 4. A class. The resource block `site` is the object.
-5. Terraform forgot what it made. It tries to create everything again, and fails because the resources already exist in Azure.
+5. Terraform has forgotten what it made. It tries to create everything again and fails,
+   because the resources already exist in Azure.
 6. Only after a merge to `main`. A pull request only gets a plan.
 
-Last question: in one sentence, why would a team use IaC?
+One more: why would a team use IaC? Answer in one sentence.
 
 <!--
 Time: 14:30 to 15:00.
-Expected answer: same result every time, history in Git, review, fast to rebuild.
-Ask: Did we reach the goals? Quick thumbs up or down.
+Expected answer: the same result every time, history in Git, review, fast to rebuild.
+Ask: Did we reach the goals? Thumbs up or down.
 -->
 
 ---
 
-# Thank you! Questions?
+# Questions?
 
 Slides: [jjgroenendijk.github.io/oose-presentation](https://jjgroenendijk.github.io/oose-presentation)
 Source code: [github.com/jjgroenendijk/oose-presentation](https://github.com/jjgroenendijk/oose-presentation)

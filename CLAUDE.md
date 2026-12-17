@@ -41,6 +41,10 @@ conversation alone.
   in the Azure storage account `stoosetfstategreendyk`.
 - Do not list sources in the slides. Keep them in `docs/sources.md` and link it from the last
   slide.
+- Avoid the signs of AI writing listed at
+  https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing in the slides and speaker
+  notes: no slogans, no "not X, but Y" lines, no "Header: text" bullet lists, no forced
+  groups of three, no puffery, no exclamation marks.
 - Target length is about 15 minutes. Put the timing and the speaker text in Marp presenter
   notes (HTML comments).
 
