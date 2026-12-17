@@ -109,24 +109,24 @@ IaC uses the same tools for servers.
 Imperative: a recipe. You write every step.
 
 ```sh
-docker pull nginx
-docker run -d --name web-0 -p 8080:80 nginx
-# Run it twice: error, web-0 already exists.
+az storage account create --name "stoose$RANDOM" \
+  --resource-group rg-oose-terraform-demo
+# Run it twice: now you have two websites.
 ```
 
 Declarative: an order in a restaurant. You say what you want.
 
 ```hcl
-resource "docker_container" "web" {
-  name  = "web-0"
-  image = "nginx"
+resource "azurerm_storage_account" "site" {
+  count = 1
+  # ...
 }
-# Run it twice: "No changes". It already exists.
+# Run it twice: "No changes". You still have one.
 ```
 
 <!--
 Time: 4:00 to 5:00.
-Say: The recipe breaks when you run it twice. The order does not.
+Say: The recipe does the steps again when you run it twice. The order does not.
 Running something twice with the same result is called idempotent.
 Terraform is declarative.
 -->
@@ -137,9 +137,9 @@ Terraform is declarative.
 
 | OOP | Terraform |
 |-----|-----------|
-| Class | Resource type, for example `docker_container` |
-| Object | A resource block, for example `web` |
-| Fields | Arguments: `name`, `image`, `ports` |
+| Class | Resource type, for example `azurerm_storage_account` |
+| Object | A resource block, for example `site` |
+| Fields | Arguments: `name`, `location`, `account_tier` |
 | `new` three times | `count = 3` |
 | Reusable component | Module |
 
@@ -158,7 +158,7 @@ This is an analogy, not an exact match. Terraform has no inheritance, for exampl
 - A tool by HashiCorp, first released in 2014.
 - You write HCL: HashiCorp Configuration Language.
 - Providers connect Terraform to other systems:
-  AWS, Azure, Google Cloud, Docker, GitHub, and thousands more.
+  Azure, AWS, Google Cloud, Docker, GitHub, and thousands more.
 - Since 2023 it uses the Business Source License (BSL). The community made a free,
   open source copy: OpenTofu. Same language, same commands.
 
@@ -190,18 +190,18 @@ Say: Plan is like "git diff" for servers. It shows the difference before you do 
 
 # Demo
 
-Web servers in Docker, created by Terraform.
+A website on Azure, created by Terraform. No clicks in the Azure portal.
 
 1. Read the code.
 2. `plan` and `apply`.
-3. Break it by hand.
+3. Change something by hand.
 4. Let Terraform fix it.
-5. Three servers instead of one.
+5. Three websites instead of one.
 6. `destroy`.
 
 <!--
-Time: 7:00 to 11:00. Follow demo/README.md.
-Switch to the terminal. Large font. If the demo fails, play the backup video.
+Time: 7:00 to 11:00. Run demo/demo.sh, see demo/README.md.
+Switch to the terminal. Large font. Open the Azure portal in a second tab to show the result. If the demo fails, play the backup video.
 -->
 
 ---
@@ -224,8 +224,8 @@ The plan is the difference.
 
 <!--
 Time: 11:00 to 12:00.
-Say: In the demo, Terraform saw that web-0 was missing. It knew web-0 should exist,
-because the state file remembered it. That is drift detection.
+Say: In the demo, Terraform saw the changed tag. It compared the code, the state, and
+what Azure really had. That is drift detection.
 -->
 
 ---
@@ -274,7 +274,7 @@ Time: 12:45 to 13:15.
 1. You write "I want 3 servers". Is that declarative or imperative?
 2. Put in order: `apply`, `init`, `plan`.
 3. Which command shows changes, but changes nothing?
-4. In OOP terms, what is `docker_container`: a class or an object?
+4. In OOP terms, what is `azurerm_storage_account`: a class or an object?
 5. You delete `terraform.tfstate` and run `apply`. What happens?
 
 <!--
@@ -290,9 +290,9 @@ Goal 1 is checked in the closing question on the next slide.
 1. Declarative. You say what, not how.
 2. `init`, `plan`, `apply`.
 3. `terraform plan`.
-4. A class. The resource block `web` is the object.
+4. A class. The resource block `site` is the object.
 5. Terraform forgot what it made. It tries to create everything again,
-   and fails because the containers already exist.
+   and fails because the resources already exist in Azure.
 
 Last question: in one sentence, why would a team use IaC?
 
@@ -307,8 +307,8 @@ Ask: Did we reach the goals? Quick thumbs up or down.
 # Sources
 
 - HashiCorp. Terraform documentation. https://developer.hashicorp.com/terraform/docs
-- HashiCorp. Get started with Terraform and Docker.
-  https://developer.hashicorp.com/terraform/tutorials/docker-get-started
+- HashiCorp. Get started with Terraform on Azure.
+  https://developer.hashicorp.com/terraform/tutorials/azure-get-started
 - Morris, K. (2020). Infrastructure as Code (2nd ed.). O'Reilly.
 - Brikman, Y. (2022). Terraform: Up and Running (3rd ed.). O'Reilly.
 - Fowler, M. (2016). InfrastructureAsCode.
@@ -316,7 +316,9 @@ Ask: Did we reach the goals? Quick thumbs up or down.
 - HashiCorp (2023-08-10). HashiCorp adopts Business Source License.
   https://www.hashicorp.com/blog/hashicorp-adopts-business-source-license
 - OpenTofu. https://opentofu.org
-- kreuzwerker. Docker provider.
-  https://registry.terraform.io/providers/kreuzwerker/docker
+- HashiCorp. AzureRM provider.
+  https://registry.terraform.io/providers/hashicorp/azurerm
+- Microsoft. Static website hosting in Azure Storage.
+  https://learn.microsoft.com/en-us/azure/storage/blobs/storage-blob-static-website
 
 Questions?

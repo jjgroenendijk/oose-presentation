@@ -2,42 +2,89 @@ terraform {
   required_version = ">= 1.6"
 
   required_providers {
-    docker = {
-      source  = "kreuzwerker/docker"
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 4.0"
+    }
+    random = {
+      source  = "hashicorp/random"
       version = "~> 3.0"
     }
   }
 }
 
-# Talks to the local Docker engine. No cloud account needed.
-provider "docker" {}
+# Uses your `az login` session. demo.sh sets ARM_SUBSCRIPTION_ID.
+provider "azurerm" {
+  features {}
+}
 
-variable "server_count" {
-  description = "How many web servers to run"
+variable "site_count" {
+  description = "How many websites to create"
   type        = number
   default     = 1
 }
 
-# The image is the "class": one blueprint.
-resource "docker_image" "nginx" {
-  name         = "nginx:alpine"
-  keep_locally = true # keep the image, so the demo works without internet
+variable "location" {
+  description = "Azure region"
+  type        = string
+  default     = "westeurope"
 }
 
-# Each container is an "object": an instance made from the blueprint.
-resource "docker_container" "web" {
-  count = var.server_count
+# A box that holds everything for this demo. Destroy it, and everything is gone.
+resource "azurerm_resource_group" "demo" {
+  name     = "rg-oose-terraform-demo"
+  location = var.location
 
-  name  = "web-${count.index}"
-  image = docker_image.nginx.image_id
-
-  ports {
-    internal = 80
-    external = 8080 + count.index
+  tags = {
+    course     = "OOSE"
+    managed_by = "terraform"
   }
+}
+
+# Storage account names must be unique in all of Azure, so add a random part.
+resource "random_string" "suffix" {
+  count = var.site_count
+
+  length  = 8
+  upper   = false
+  special = false
+}
+
+# The resource type is the "class". Each storage account is an "object".
+resource "azurerm_storage_account" "site" {
+  count = var.site_count
+
+  name                     = "stoose${random_string.suffix[count.index].result}"
+  resource_group_name      = azurerm_resource_group.demo.name
+  location                 = azurerm_resource_group.demo.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+}
+
+resource "azurerm_storage_account_static_website" "site" {
+  count = var.site_count
+
+  storage_account_id = azurerm_storage_account.site[count.index].id
+  index_document     = "index.html"
+}
+
+resource "azurerm_storage_blob" "index" {
+  count = var.site_count
+
+  # Static websites are served from the special container "$web".
+  name                 = "index.html"
+  storage_container_id = "${azurerm_storage_account.site[count.index].id}/blobServices/default/containers/$web"
+  type                 = "Block"
+  content_type         = "text/html"
+  source_content = templatefile("${path.module}/index.html.tftpl", {
+    number = count.index + 1
+    total  = var.site_count
+  })
+
+  depends_on = [azurerm_storage_account_static_website.site]
 }
 
 output "urls" {
   description = "Open these in a browser"
-  value       = [for c in docker_container.web : "http://localhost:${c.ports[0].external}"]
+  value       = azurerm_storage_account.site[*].primary_web_endpoint
 }
