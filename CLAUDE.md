@@ -11,10 +11,10 @@ conversation alone.
 
 - Subject: Infrastructure as Code with Terraform. Reverse engineering and all other
   candidate subjects are dropped. Do not draft them.
-- Audience: young OOSE students who study object-oriented programming. Assume they know
-  nothing about IaC, the cloud or pipelines. Explain every new idea before you use it, cut
-  what they do not need, and link ideas to OOP concepts where possible. Keep the audience out
-  of the slide frontmatter.
+- Audience: young OOSE students who study object-oriented programming. They already know
+  Azure, AWS and Google Cloud, so do not explain the cloud. They are new to IaC: explain
+  each IaC idea before you use it, and link ideas to OOP concepts where possible. Do not
+  oversimplify. Keep the audience out of the slide frontmatter.
 - Write the slides and speaker notes in English. Use short sentences, common words and the
   active voice.
 - No quiz in the slides. Check the learning goals with questions on the last slide.
