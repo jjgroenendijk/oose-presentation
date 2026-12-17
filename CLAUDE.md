@@ -1,0 +1,137 @@
+# Agent instructions
+
+## Instructions / Persistence
+
+Save every agent instruction the user gives to this file, `CLAUDE.md`. This includes this rule.
+When the user states a new rule, preference, or convention, add it here in the matching section
+before finishing the task, so it survives across sessions. Do not rely on memory or the
+conversation alone.
+
+## Docs / Project Docs
+
+Tasks are tracked as markdown files in `docs/backlog/` with the naming convention
+`<index>_<task-slug>.md`:
+
+- `docs/backlog/open/` - Open tasks awaiting work
+- `docs/backlog/pending-review/` - Completed tasks awaiting review
+- `docs/backlog/done/` - Completed and reviewed tasks
+
+Move task files between directories as their status changes.
+
+## Docs / Skills
+
+Assume the agent is already capable. Add only project facts, team opinions, and traps.
+For each paragraph, ask: does it justify its token cost?
+
+- Give one default tool or approach, plus an escape hatch for the known exception.
+  Do not list five equal options.
+- Use one term per concept across the skill. Do not mix "field", "box", and "control".
+- Do not write "before 2026-08, use X". Put the current method in the main text and
+  move legacy methods into an "Old patterns" section.
+- Use examples only where output format depends on them. Examples narrow exploration.
+- Name MCP tools fully: `ServerName:tool_name`.
+- List required packages. Do not assume they are installed.
+
+## Git / Commits
+
+Commit automatically after each logical change, without asking. Follow the rules below.
+
+Each commit must contain one logical change only. Do not mix unrelated changes, refactors with
+behavior changes, or formatting with functional changes. Each commit must be independently
+checkable and in working state.
+
+Use Conventional Commits format: `type(scope?): subject`
+
+Allowed types: `feat, fix, docs, refactor, test, perf, build, ci, chore, style, revert`
+
+Breaking changes: use `type(scope)!: subject` OR `BREAKING CHANGE: ...` footer with migration steps.
+
+Subject: imperative mood ("add", "fix"), ~50 chars, no period.
+
+Body: blank line after subject, explain what/why (not how), wrap ~72 chars. Body required for
+non-trivial changes.
+
+Required commit body sections for non-trivial commits:
+
+- Context: What problem/need triggered this
+- Change: High-level summary of what changed
+- Rationale: Why this approach, trade-offs, alternatives rejected
+- Impact/Risk: Behavior changes, migrations, compatibility, performance
+- Tests: Exact command(s) run (e.g., `Tests: cd src && uv run pytest tests/`)
+
+## Standards / Datetime
+
+Write every date and time in ISO 8601. Order the fields from largest to smallest, pad each one
+to its full width, and separate date from time with a literal T. A date alone is four-digit
+year, two-digit month, two-digit day, hyphen separated.
+
+Never write a locale-specific format. Day-first and month-first orderings are ambiguous across
+readers and sort wrong as text. ISO 8601 sorts lexicographically into chronological order, which
+is what log files, filenames, and generated indexes depend on.
+
+Keep the ISO 8601 shape in filenames, but replace each colon with a hyphen. Windows forbids the
+colon in a path segment, and it carries meaning to several shells and tools on other systems.
+Change nothing else. Keep the field order, the zero padding, the T separator, and the offset
+marker, so the name still sorts chronologically and still parses back to the original instant.
+
+Record every log entry and stored timestamp in UTC. Mark the offset explicitly so no reader has
+to guess: a trailing Z for UTC, or an explicit numeric offset when a local time is unavoidable.
+
+Convert to local time at the point of display only, never in storage. Machines in different
+regions, and one machine across a daylight saving transition, produce timestamps that cannot be
+ordered or correlated once local time reaches the log.
+
+## Standards / Identifiers
+
+Identify every language with a BCP 47 tag. Write the language subtag in lowercase, the region
+subtag in uppercase, and join them with a hyphen. Add a region subtag whenever the regional
+variant matters, and leave it off when it does not.
+
+Never substitute a language name, a locale identifier with an underscore, or a bare country
+code. Browsers, operating systems, and content platforms all negotiate on BCP 47, so any other
+form has to be translated before it is usable.
+
+Abbreviate every country with its ISO 3166-1 alpha-2 code. Two letters, uppercase, exactly as
+the standard lists it.
+
+Do not mix in alpha-3 codes, numeric codes, top-level domain suffixes, or an abbreviation of the
+country name. One list, one form, so codes compare and sort predictably wherever they appear.
+
+Write every GUID in the RFC 4122 canonical textual form: thirty-two hexadecimal digits in five
+hyphen-separated groups. Use lowercase hex throughout and no surrounding braces or parentheses.
+
+Normalise on the way in. Tools that emit braced or uppercase forms produce values that fail a
+naive string comparison against the same identifier written canonically, so strip the braces and
+lowercase the digits before storing, logging, or comparing.
+
+Abbreviate every place with its UN/LOCODE. The code is the ISO 3166-1 alpha-2 country code
+followed by a three-character location code, so it stays unambiguous across countries that
+share a city name.
+
+Never invent a site or office abbreviation. Locally coined codes collide, drift between teams,
+and cannot be resolved by anyone outside the team that coined them. Look the code up and use it
+verbatim in device names, group names, paths, and documentation.
+
+## Standards / Versioning
+
+Version every packaged application and module with Semantic Versioning 2.0.0. Three numeric
+parts, dot separated. Raise the major part for an incompatible change, the minor part for
+backwards-compatible functionality, and the patch part for a backwards-compatible fix.
+
+Reset the lower parts to zero whenever a higher one increases, and never reuse or edit a version
+that has shipped. Consumers pin and resolve against these numbers, so a version that moves
+silently breaks every build that trusted it.
+
+## Writing
+
+Maximize information density, while making text effortless to read.
+
+Never use ASCII decoration. No banners, boxes, frames, separator bars, or ASCII art in code,
+comments, output, or docs. Box-drawing in a directory tree is structure, not decoration.
+
+Never use bold formatting in markdown text, unless the info is absolutely critical.
+
+Never use emojis anywhere. This covers prose, headings, code, log output, file trees, and commit
+messages.
+
+Keep markdown and text headings unnumbered.
