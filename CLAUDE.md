@@ -15,15 +15,31 @@ conversation alone.
   Azure, AWS and Google Cloud, so do not explain the cloud. They are new to IaC: explain
   each IaC idea before you use it, and link ideas to OOP concepts where possible. Do not
   oversimplify. Keep the audience out of the slide frontmatter.
-- Write the slides and speaker notes in English. Use short sentences, common words and the
-  active voice.
+- Write the slide text in English and the speaker notes in Dutch. Use short sentences,
+  common words and the active voice. In the Dutch notes, keep technical terms in English.
+- Slide and note style: one sentence per line, no wrapping inside a sentence. Keep slide
+  text terse, with imperative step lists. Start each note with `Tijd: X tot Y.` and a blank
+  line, then short lines without a `Zeg:` prefix. Group points as `- Label:` with the
+  sentences indented below it. Write imperatief and declaratief in Dutch in the notes.
+- Show compared code side by side: put `<!-- _class: compare -->` on the slide (CSS grid in
+  the global `<style>` at the top of `slides.md`; no raw HTML, so no `--html` flag). Layout:
+  title, then intro text and code left and right, then an optional line below. Keep code
+  lines short so Marp does not shrink the font.
 - No quiz in the slides. Check the learning goals with questions on the last slide.
 - Keep the slide frontmatter minimal: `marp`, `paginate`, `lang` and `title` only.
 - Never use Java, or a Java tool, in the presentation or the demo.
-- Repo layout: `present/` holds the slides (`slides.md`), the demo script (`demo.sh`) and its
-  runbook (`demo.md`). `infra/` holds all infrastructure code (Terraform, `bootstrap.sh`).
-  `app/` holds the demo web app; keep it super simple (static HTML). CI lives in
-  `.github/workflows/`.
+- Repo layout: `docs/presentation/` holds the slides (`slides.md`) and their screenshots
+  (`images/`); `pages.yml` publishes them as a GitHub Pages site. `present/` holds the demo
+  script (`demo.sh`) and its runbook (`demo.md`). `infra/` holds all infrastructure code
+  (Terraform), one file per part: `providers.tf`, `main.tf` (resource group), `web.tf`,
+  `database.tf`, `outputs.tf`. No child modules. `infra/bootstrap/` is a separate Terraform
+  config with local, gitignored state for what `infra/` needs first: state storage, the GitHub
+  OIDC login, and the GitHub repo variables. `app/` holds the demo web app: a tree register
+  with one directory per layer:
+  `app/frontend/` (HTML, CSS, JS), `app/controller/` (Python Flask), `app/database/`
+  (`schema.sql`, PostgreSQL). Keep its code easy, minimal and pleasant to read. Style it
+  brutalist and minimal: no colors in CSS, stick to default HTML styling as much as possible,
+  and write the CSS one property per line. CI lives in `.github/workflows/`.
 - Write slides as Marp markdown with YAML frontmatter.
 - The demo is scripted (`present/demo.sh`) and deploys to Azure with the `azurerm` provider.
   The presenter presses Enter before each step, and Enter is the only key the demo needs.
@@ -32,11 +48,15 @@ conversation alone.
   (Homebrew cask `azure-cli`). Locally, Terraform authenticates through `az login`.
 - This repo is public on GitHub (`jjgroenendijk/oose-presentation`), including the course rubric
   docs. Never commit secrets, state files, or API keys.
-- Stick to European Azure regions. Use `swedencentral`: `westeurope` refuses this subscription
-  ("not accepting new customers") for storage and Static Web Apps.
-- The site runs on Azure App Service (Linux, plan B1, user's choice) on the apex domain
-  `greendyk.com`, which replaces the old GitHub Pages site. DNS is at mijn.host and is set by
-  hand, once, by the user. Do not automate DNS. Keep the existing `MS=` TXT record.
+- Stick to European Azure regions. `westeurope` refuses this subscription ("not accepting new
+  customers") for storage and Static Web Apps.
+- Keep every demo resource in one region: `polandcentral`. `swedencentral` has no PostgreSQL
+  Burstable capacity ("CapacityNotAvailable"), and `northeurope`, `francecentral` and
+  `germanywestcentral` give this subscription an App Service quota of 0. Move everything, never
+  only the failing resource. The state storage from `infra/bootstrap/` stays in `swedencentral`.
+- The site runs on Azure App Service (Linux, plan B1, Python, user's choice) with Azure Database
+  for PostgreSQL (B1ms), on Azure's
+  default address `app-oose-greendyk.azurewebsites.net`. No custom domain (user's choice).
 - GitHub Actions: `ci.yml` checks format, validate and shellcheck on every push. `deploy.yml`
   plans on pull requests (posted as a PR comment), and applies and uploads `app/` on `main`.
   It logs in to Azure with OIDC, through an Entra app with Contributor on the whole
