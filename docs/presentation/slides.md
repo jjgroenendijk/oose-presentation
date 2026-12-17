@@ -6,11 +6,55 @@ title: Infrastructure as Code with Terraform
 ---
 
 <style>
+section {
+  background: #000;
+  color: #fff;
+  align-content: start;
+}
+section.lead {
+  align-content: center;
+}
+section::after {
+  color: #fff;
+}
+h1,
+h2,
+h3 {
+  color: #fff;
+}
+a {
+  color: #fff;
+  text-decoration: underline;
+}
+code {
+  background: #222;
+  color: #fff;
+}
+pre {
+  background: #111;
+  color: #fff;
+  border: 1px solid #555;
+}
+pre [class*="hljs-"] {
+  color: inherit;
+}
+table {
+  display: table;
+  width: 100%;
+}
+table tr,
+table tr:nth-child(2n) {
+  background: #000;
+}
+table th,
+table td {
+  border-color: #555;
+}
 section.compare {
   display: grid;
   grid-template-columns: 1fr 1fr;
   column-gap: 1em;
-  align-content: center;
+  align-content: start;
   align-items: start;
 }
 section.compare > h1 {
@@ -37,6 +81,8 @@ section.compare > p:nth-of-type(3) {
   grid-row: 4;
 }
 </style>
+
+<!-- _class: lead -->
 
 # Infrastructure as Code
 ## with Terraform
@@ -750,6 +796,8 @@ Antwoorden:
 -->
 
 ---
+
+<!-- _class: lead -->
 
 # Questions?
 
