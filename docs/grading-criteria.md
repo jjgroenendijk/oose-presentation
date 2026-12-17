@@ -39,8 +39,10 @@ bijdrage te leveren in forumdiscussies."*
 
 ### Our constraints
 
-- Format: presentation, about 15 minutes.
+- Format: presentation, about 15 minutes, with a short live demo.
 - Subject: related to software engineering.
+- Chosen subject (2026-12-17): Infrastructure as Code with Terraform. Slides and demo in
+  `presentations/terraform/`.
 - Subjects already taken by others (avoid these and close overlaps):
   - Realtime technologies
   - Hexagonal Architecture

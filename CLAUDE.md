@@ -12,8 +12,10 @@ conversation alone.
 - Audience: young ESL students who study object-oriented programming. Use plain, short
   English sentences, explain jargon, and link ideas to OOP concepts where possible.
 - Never pick Java, or a Java tool, as the subject or the demo language.
-- Write slides as Marp markdown with YAML frontmatter, one directory per candidate subject in
-  `presentations/<subject-slug>/`, with demo files in a `demo/` subdirectory next to `slides.md`.
+- The chosen subject is Infrastructure as Code with Terraform. Do not draft other subjects
+  unless the user asks.
+- Write slides as Marp markdown with YAML frontmatter in `presentations/terraform/slides.md`,
+  with demo files in `presentations/terraform/demo/`.
 - Target length is about 15 minutes. Put the timing and the speaker text in Marp presenter
   notes (HTML comments).
 
