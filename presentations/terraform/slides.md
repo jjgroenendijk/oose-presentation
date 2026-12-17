@@ -1,0 +1,323 @@
+---
+marp: true
+theme: default
+paginate: true
+lang: en
+title: Infrastructure as Code with Terraform
+description: Kennisdeling session for OOSE students. Build servers from code instead of by hand.
+date: 2026-12-17
+duration: 15 min
+audience: OOSE students who study object-oriented programming, English as a second language
+format: presentation with live demo
+demo: demo/README.md
+---
+
+# Infrastructure as Code
+## with Terraform
+
+Build servers with code, not with clicks.
+
+<!--
+Time: 0:00 to 0:30.
+Say: Hi. Today you learn how to build servers with code. You already write code for
+programs. Today you write code for the computers that run your programs.
+-->
+
+---
+
+# Learning goals
+
+After this session you can:
+
+1. Explain what Infrastructure as Code (IaC) is, and why teams use it.
+2. Explain the difference between declarative and imperative code.
+3. Read a small Terraform file and say what it creates.
+4. Name the Terraform steps: `init`, `plan`, `apply`, `destroy`.
+5. Explain what the state file is.
+
+At the end there is a short quiz. Then we check these goals together.
+
+<!--
+Time: 0:30 to 1:15.
+Say: Remember these five goals. The quiz at the end asks one question for each goal.
+-->
+
+---
+
+# Words we use today
+
+| Word | Meaning |
+|------|---------|
+| Infrastructure | The things your software runs on: servers, networks, databases. |
+| Provision | To create and set up infrastructure. |
+| Declarative | You say what you want. The tool finds out how. |
+| Imperative | You say every step. |
+| State | Terraform's memory of what it created. |
+| Drift | The real world is different from your code. |
+
+<!--
+Time: 1:15 to 2:00.
+Say: Do not worry if these words are new. We will see each one again with an example.
+-->
+
+---
+
+# The problem: building by hand
+
+You need a web server, a database, and a network. So you:
+
+- Click 40 times in a cloud website.
+- Follow a long README with 25 steps.
+- Forget step 17.
+
+Now do it again for test, for production, and for your new teammate.
+
+- Slow
+- Mistakes, every time a little different
+- Nobody knows who changed what, or why
+
+<!--
+Time: 2:00 to 3:00.
+Ask: Who has ever followed a long install guide and it did not work? Hands up.
+Say: People call this "ClickOps". Servers built by hand all become a little different.
+We call them "snowflake servers": every snowflake is unique, and that is bad here.
+-->
+
+---
+
+# The idea: Infrastructure as Code
+
+Describe your infrastructure in text files. Then treat those files like source code.
+
+- Store them in Git: you see history, who changed what, and why.
+- Review them in a pull request.
+- Run them again: same input, same result.
+- Build test and production from the same code.
+
+> Infrastructure as Code is an approach to infrastructure automation based on
+> practices from software development. (Kief Morris)
+
+<!--
+Time: 3:00 to 4:00.
+Say: You already know these tools: Git, pull requests, code review.
+IaC uses the same tools for servers.
+-->
+
+---
+
+# Imperative or declarative?
+
+Imperative: a recipe. You write every step.
+
+```sh
+docker pull nginx
+docker run -d --name web-0 -p 8080:80 nginx
+# Run it twice: error, web-0 already exists.
+```
+
+Declarative: an order in a restaurant. You say what you want.
+
+```hcl
+resource "docker_container" "web" {
+  name  = "web-0"
+  image = "nginx"
+}
+# Run it twice: "No changes". It already exists.
+```
+
+<!--
+Time: 4:00 to 5:00.
+Say: The recipe breaks when you run it twice. The order does not.
+Running something twice with the same result is called idempotent.
+Terraform is declarative.
+-->
+
+---
+
+# You already know this: OOP
+
+| OOP | Terraform |
+|-----|-----------|
+| Class | Resource type, for example `docker_container` |
+| Object | A resource block, for example `web` |
+| Fields | Arguments: `name`, `image`, `ports` |
+| `new` three times | `count = 3` |
+| Reusable component | Module |
+
+A Terraform file is a list of objects you want to exist.
+
+<!--
+Time: 5:00 to 5:45.
+Say: The provider gives you the classes. You write the objects. Terraform creates them.
+This is an analogy, not an exact match. Terraform has no inheritance, for example.
+-->
+
+---
+
+# What is Terraform?
+
+- A tool by HashiCorp, first released in 2014.
+- You write HCL: HashiCorp Configuration Language.
+- Providers connect Terraform to other systems:
+  AWS, Azure, Google Cloud, Docker, GitHub, and thousands more.
+- Since 2023 it uses the Business Source License (BSL). The community made a free,
+  open source copy: OpenTofu. Same language, same commands.
+
+<!--
+Time: 5:45 to 6:30.
+Say: A provider is a plugin. It translates your code into calls to an API.
+If someone asks: Terraform is not open source anymore since version 1.6.
+OpenTofu is the open source fork, run by the Linux Foundation.
+-->
+
+---
+
+# The workflow
+
+1. Write: describe what you want in `.tf` files.
+2. `terraform init`: download the providers.
+3. `terraform plan`: show what will change. Changes nothing.
+4. `terraform apply`: make the changes.
+5. `terraform destroy`: remove everything.
+
+Plan is the safety check. Always read it before you apply.
+
+<!--
+Time: 6:30 to 7:00.
+Say: Plan is like "git diff" for servers. It shows the difference before you do anything.
+-->
+
+---
+
+# Demo
+
+Web servers in Docker, created by Terraform.
+
+1. Read the code.
+2. `plan` and `apply`.
+3. Break it by hand.
+4. Let Terraform fix it.
+5. Three servers instead of one.
+6. `destroy`.
+
+<!--
+Time: 7:00 to 11:00. Follow demo/README.md.
+Switch to the terminal. Large font. If the demo fails, play the backup video.
+-->
+
+---
+
+# State: Terraform's memory
+
+Terraform compares three things:
+
+| What | Where |
+|------|-------|
+| What you want | Your `.tf` code |
+| What Terraform made before | The state file `terraform.tfstate` |
+| What really exists | The real world, found with the provider |
+
+The plan is the difference.
+
+- Do not edit the state file by hand.
+- Do not put it in Git. It can contain passwords.
+- Teams store it remotely and lock it, so two people cannot apply at the same time.
+
+<!--
+Time: 11:00 to 12:00.
+Say: In the demo, Terraform saw that web-0 was missing. It knew web-0 should exist,
+because the state file remembered it. That is drift detection.
+-->
+
+---
+
+# Where does Terraform fit?
+
+| Tool | Job |
+|------|-----|
+| Terraform, OpenTofu | Create infrastructure: servers, networks, databases |
+| Pulumi | The same, written in Python, TypeScript, Go, or C# |
+| AWS CloudFormation | The same, only for AWS |
+| Ansible | Configure the software inside existing servers |
+| ArgoCD | Deploy apps to Kubernetes, from Git |
+
+Terraform builds the house. Other tools bring in the furniture.
+
+<!--
+Time: 12:00 to 12:45.
+Say: You maybe saw the ArgoCD session. ArgoCD deploys apps. Terraform creates the
+cluster that ArgoCD runs on. They work together.
+-->
+
+---
+
+# Good to know
+
+Good habits:
+
+- Keep `.tf` files in Git. Review every plan in a pull request.
+- Pin provider versions.
+- Never commit state files or secrets.
+
+Watch out:
+
+- `destroy` also deletes production. Read the plan.
+- Cloud resources cost money until you destroy them.
+
+<!--
+Time: 12:45 to 13:15.
+-->
+
+---
+
+# Quiz
+
+1. You write "I want 3 servers". Is that declarative or imperative?
+2. Put in order: `apply`, `init`, `plan`.
+3. Which command shows changes, but changes nothing?
+4. In OOP terms, what is `docker_container`: a class or an object?
+5. You delete `terraform.tfstate` and run `apply`. What happens?
+
+<!--
+Time: 13:15 to 14:30. Hands up, or a Kahoot with the same questions.
+Each question checks one learning goal: 1 goal 2, 2 and 3 goal 4, 4 goal 3, 5 goal 5.
+Goal 1 is checked in the closing question on the next slide.
+-->
+
+---
+
+# Answers
+
+1. Declarative. You say what, not how.
+2. `init`, `plan`, `apply`.
+3. `terraform plan`.
+4. A class. The resource block `web` is the object.
+5. Terraform forgot what it made. It tries to create everything again,
+   and fails because the containers already exist.
+
+Last question: in one sentence, why would a team use IaC?
+
+<!--
+Time: 14:30 to 15:00.
+Expected answer: same result every time, history in Git, review, fast to rebuild.
+Ask: Did we reach the goals? Quick thumbs up or down.
+-->
+
+---
+
+# Sources
+
+- HashiCorp. Terraform documentation. https://developer.hashicorp.com/terraform/docs
+- HashiCorp. Get started with Terraform and Docker.
+  https://developer.hashicorp.com/terraform/tutorials/docker-get-started
+- Morris, K. (2020). Infrastructure as Code (2nd ed.). O'Reilly.
+- Brikman, Y. (2022). Terraform: Up and Running (3rd ed.). O'Reilly.
+- Fowler, M. (2016). InfrastructureAsCode.
+  https://martinfowler.com/bliki/InfrastructureAsCode.html
+- HashiCorp (2023-08-10). HashiCorp adopts Business Source License.
+  https://www.hashicorp.com/blog/hashicorp-adopts-business-source-license
+- OpenTofu. https://opentofu.org
+- kreuzwerker. Docker provider.
+  https://registry.terraform.io/providers/kreuzwerker/docker
+
+Questions?
